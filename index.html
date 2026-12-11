@@ -54,20 +54,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mtag b i{font-style:normal;color:var(--green)}
 .stripe{height:4px;background:linear-gradient(90deg,var(--neon) 0 60%,#fff 60% 62%,var(--gold) 62%)}
 .mcar{align-self:center;text-align:center;margin-top:auto;margin-bottom:8px}
-.mbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 24px;padding:16px max(3vw,18px) 14px;background:repeating-linear-gradient(45deg,#0d0d12 0 6px,#111118 6px 12px);border-top:1px solid rgba(255,255,255,.1)}
+.mbar>*{flex-shrink:0}.mbar h2{white-space:nowrap}.swatches button{flex-shrink:0}
+.mbar{display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:flex-end;gap:18px 24px;padding:16px max(3vw,18px) 14px;background:repeating-linear-gradient(45deg,#0d0d12 0 6px,#111118 6px 12px);border-top:1px solid rgba(255,255,255,.1)}
 .grp h2{margin:0 0 8px;font:800 11px Orbitron,sans-serif;letter-spacing:.12em;color:#8d899c}
 #pname{width:160px;height:40px;background:#06060a;border:1px solid rgba(255,255,255,.18);border-radius:6px;color:#fff;font:700 16px "Titillium Web",sans-serif;padding:0 12px;text-transform:uppercase;letter-spacing:.04em}
 #pname:focus{outline:2px solid var(--neon);border-color:transparent}
 #pname::placeholder{text-transform:none;color:#6f6b80;letter-spacing:0}
-.swatches{display:flex;gap:6px}
+.swatches{display:flex;gap:6px;height:40px;align-items:center}
 .swatches button{width:31px;height:31px;min-height:31px;border-radius:50%;border:2px solid rgba(255,255,255,.18);box-shadow:inset 0 -6px 10px rgba(0,0,0,.35);padding:0}
 .swatches button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--neon),inset 0 -6px 10px rgba(0,0,0,.35)}
 .seg{display:flex;background:#06060a;border:1px solid rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
 .seg button{background:transparent;border-radius:0;min-height:38px;padding:0 16px;font:700 15px "Titillium Web",sans-serif;color:#c8c4d4;border-right:1px solid rgba(255,255,255,.08)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:#fff;color:#08080d}
-#go{margin-left:0;min-height:40px;height:40px;padding:0 22px;font:900 15px Orbitron,sans-serif;white-space:nowrap;letter-spacing:.06em;border-radius:0;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);background:var(--neonbtn);color:#04140a;box-shadow:0 0 26px rgba(43,255,110,.5)}
-.keys{margin:0;padding:8px max(3vw,18px) 12px;background:#06060a;font-size:13px;color:#8d899c;display:flex;flex-wrap:wrap;gap:4px 18px}
+#go{margin-left:0;margin-right:10px;min-height:40px;height:40px;padding:0 22px;font:900 15px Orbitron,sans-serif;white-space:nowrap;letter-spacing:.06em;border-radius:0;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);background:var(--neonbtn);color:#04140a;box-shadow:0 0 26px rgba(43,255,110,.5)}
+.keys{margin:0;padding:8px max(3vw,18px) 12px;background:#06060a;font-size:13px;color:#8d899c;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
 .keys kbd{font:700 11px Orbitron,sans-serif;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:1px 6px;color:#ddd}
 .keys .pad{margin-left:auto;color:#29e3ff}
 /* ================= DRIVING SCREEN (HUD) ================= */
@@ -113,7 +114,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #resPanel{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:12px;width:auto;padding:14px 18px;text-align:center}
 #resPanel h2{margin:0 8px 0 0;font-size:18px;white-space:nowrap;color:var(--gold)}
 #resPanel button{display:inline-block;width:auto;margin:0;white-space:nowrap}
-#podTitle{position:absolute;left:0;right:0;top:22px;text-align:center;font:900 clamp(26px,5vw,52px) Orbitron,sans-serif;text-shadow:0 0 30px rgba(201,166,70,.8)}
+#podTitle{display:none;position:absolute;left:0;right:0;top:22px;text-align:center;font:900 clamp(26px,5vw,52px) Orbitron,sans-serif;text-shadow:0 0 30px rgba(201,166,70,.8)}
 #replayui{position:fixed;left:0;right:0;top:0;z-index:15;display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent)}
 #replayui .tag{font:900 18px Orbitron,sans-serif;color:var(--mag);animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
@@ -121,7 +122,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #rbar i{display:block;height:100%;width:0;background:var(--mag)}
 #replayui button{background:rgba(255,255,255,.14);padding:6px 14px;min-height:38px}
 #rcam{font:600 14px "Titillium Web";color:#ddd;min-width:110px}
-@media(max-width:700px){#board{transform:scale(.8);transform-origin:top left}#map,#help{display:none}#go{margin-left:0;width:100%}.mtag,.keys .pad{display:none}#resPanel{flex-wrap:wrap;justify-content:center;width:92vw}}
+@media(max-width:700px){#board{transform:scale(.8);transform-origin:top left}#map,#help{display:none}.mtag,.keys .pad{display:none}#resPanel{flex-wrap:wrap;justify-content:center;width:92vw}}
 @media(prefers-reduced-motion:reduce){#introPh .streak,#replayui .tag{animation:none}}
 
 /* ---------- MOBILE: touch controls, landscape prompt, compact layout (only on touch screens) ---------- */
@@ -193,7 +194,7 @@ body.touch.standalone .fsbtn,body.touch.isfull .fsbtn{display:none}
     <div class="mbar">
       <div class="grp"><h2><label for="pname">DRIVER NAME</label></h2><input id="pname" type="text" maxlength="12" placeholder="Type your name" autocomplete="off" spellcheck="false"></div>
       <div class="grp"><h2>CAR COLOR</h2><div id="colors" class="swatches"></div></div>
-      <div class="grp"><h2>LAPS</h2><div class="seg" id="laps"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
+      <div class="grp"><h2>LAPS</h2><div class="seg" id="laps"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
       <div class="grp"><h2>DIFFICULTY</h2><div class="seg" id="diff"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div></div>
       <button id="go">START RACE ▸</button>
     </div>
@@ -289,7 +290,7 @@ const CONFIG = {
     {name: 'Vista Racer 1'}, {name: 'Vista Racer 2'}, {name: 'Vista Racer 3'}, {name: 'Vista Racer 4'},
     {name: 'Vista Racer 5'}, {name: 'Vista Racer 6'}, {name: 'Vista Racer 7'}, {name: 'Vista Racer 8'},
   ],
-  playerColors: [['Yellow', '#ffd400'], ['Gold', '#c9a646'], ['Red', '#e10600'], ['Blue', '#1d4ed8'], ['Orange', '#ff7a00'], ['Purple', '#7b2cff'], ['Pink', '#ff4fa3'], ['Silver', '#aeb6bf'], ['Black', '#202024'], ['Green', '#0bb043']],
+  playerColors: [['Red', '#e10600'], ['Orange', '#ff7a00'], ['Yellow', '#ffd400'], ['Green', '#0bb043'], ['Blue', '#1d4ed8'], ['Purple', '#7b2cff'], ['Pink', '#ff4fa3'], ['Silver', '#aeb6bf'], ['Black', '#202024']], // spectrum order
   aiColors: ['#e10600', '#1d4ed8', '#ff7a00', '#ffd400', '#7b2cff', '#f2f2f2', '#00b5c8', '#ff4fa3', '#aeb6bf', '#8b1a1a', '#202024', '#c9a646', '#0b2a6f', '#ff5a36', '#7fd4ff', '#b03a7a', '#5a3d2b', '#d9e021'],
   difficulty: {easy: .78, medium: .86, hard: .94},
   // The Sphere: which logos it shows, in order, and how long each stays up
@@ -335,6 +336,9 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 function onResize() { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', onResize);
+// keep the menu options on a single line at any window size by shrinking the whole bar to fit
+function fitMenuBar() { const b = document.querySelector('.mbar'); if (!b) return; b.style.zoom = 1; const need = b.scrollWidth, have = b.clientWidth; b.style.zoom = need > have ? (have / need).toFixed(3) : 1; }
+addEventListener('resize', fitMenuBar); setTimeout(fitMenuBar, 0); document.fonts && document.fonts.ready.then(fitMenuBar);
 // phones and tablets report the new size a moment after turning sideways, so resize again once rotation settles
 const settleResize = () => { onResize(); setTimeout(onResize, 250); setTimeout(onResize, 700); };
 addEventListener('orientationchange', settleResize);
@@ -455,9 +459,10 @@ const track = new THREE.Group(); scene.add(track);
   // walls with boards
   const BW = CONFIG.bannerWords, cw = 512; const [bc, bg] = cv(cw * BW.length, 96);
   BW.forEach(([word, bgc, fgc], k) => { bg.fillStyle = bgc; bg.fillRect(k * cw, 0, cw, 96); bg.fillStyle = 'rgba(255,255,255,.18)'; bg.fillRect(k * cw, 0, cw, 6); bg.fillStyle = fgc; bg.font = '900 44px Arial Black, Arial, sans-serif'; bg.textAlign = 'center'; bg.textBaseline = 'middle'; bg.fillText(word, k * cw + cw / 2, 52, cw - 40); });
-  const bt = ctex(bc, true);
+  const bt = ctex(bc, true); bt.wrapT = THREE.ClampToEdgeWrapping; // repeat along the wall only, so the top highlight can't bleed into the base
+  const bannerLen = L / Math.max(1, Math.round(L / (9 * BW.length))); // whole number of banner sets per lap, so there's no half-word at the start line
   const board = new THREE.MeshStandardMaterial({map: bt, emissiveMap: bt, emissive: 0xffffff, emissiveIntensity: .55, roughness: .5, side: THREE.DoubleSide});
-  track.add(new THREE.Mesh(wallStrip(WALL, 0, 1.15, 9 * CONFIG.bannerWords.length), board), new THREE.Mesh(wallStrip(-WALL, 0, 1.15, 9 * CONFIG.bannerWords.length, 0, N, -1), board));
+  track.add(new THREE.Mesh(wallStrip(WALL, 0, 1.15, bannerLen), board), new THREE.Mesh(wallStrip(-WALL, 0, 1.15, bannerLen, 0, N, -1), board));
   const top = new THREE.MeshStandardMaterial({color: 0x9a9aa4, roughness: .8});
   track.add(new THREE.Mesh(flatStrip(WALL + .35, WALL, 1.15, 10), top), new THREE.Mesh(flatStrip(-WALL, -WALL - .35, 1.15, 10), top));
   // catch fence (skip in front of the school sign)
@@ -484,7 +489,7 @@ const track = new THREE.Group(); scene.add(track);
     m.position.set(x, 6, z); m.rotation.set(0, ang, 0); m.scale.set(1, 1, 1); m.updateMatrix(); poles.setMatrixAt(k, m.matrix);
     m.position.set(x - LX[i] * side * 2.1, 11.9, z - LZ[i] * side * 2.1); m.updateMatrix(); arms.setMatrixAt(k, m.matrix);
     m.position.set(x - LX[i] * side * 4.2, 11.75, z - LZ[i] * side * 4.2); m.updateMatrix(); heads.setMatrixAt(k, m.matrix);
-    const po = side * (WALL - 6.5); m.position.set(PX[i] + LX[i] * po, 0.16, PZ[i] + LZ[i] * po); m.rotation.set(0, HT[i], 0); m.scale.set(16, 1, 26); m.updateMatrix(); pools.setMatrixAt(k, m.matrix);
+    const po = side * (WALL - 6.5); m.position.set(PX[i] + LX[i] * po, 0.16, PZ[i] + LZ[i] * po); m.rotation.set(0, HT[i], 0); m.scale.set(12.4, 1, 26); m.updateMatrix(); pools.setMatrixAt(k, m.matrix);
   });
   // steady soft glow around each lamp so distant lights don't shimmer
   const [gc, gg] = cv(64, 64); const gr2 = gg.createRadialGradient(32, 32, 0, 32, 32, 32); gr2.addColorStop(0, 'rgba(255,235,200,.9)'); gr2.addColorStop(.3, 'rgba(255,220,170,.35)'); gr2.addColorStop(1, 'rgba(255,210,160,0)'); gg.fillStyle = gr2; gg.fillRect(0, 0, 64, 64);
@@ -958,6 +963,7 @@ function makeCar(color, name, opts = {}) {
 const PLAYER_COLORS = CONFIG.playerColors, AI_POOL = CONFIG.aiColors, TRISTAN_GREEN = CONFIG.tristanGreen, DRIVERS = CONFIG.drivers;
 const settings = {color: '#ffd400', laps: 1, diff: 'medium', mph: true, music: true, name: ''};
 try { const sv = JSON.parse(localStorage.getItem('vngp2') || '{}'); Object.assign(settings, sv); } catch (e) {}
+if (![1, 3, 5].includes(+settings.laps)) settings.laps = 1; if (!CONFIG.playerColors.some(([, c]) => c === settings.color)) settings.color = '#ffd400';
 const saveSettings = () => { try { localStorage.setItem('vngp2', JSON.stringify(settings)); } catch (e) {} };
 // GRAPHICS setting: Standard keeps older laptops smooth; Ultra renders sharper with richer lighting and detail
 function applyQuality() {
@@ -1204,6 +1210,7 @@ function resetPlayer() {
   const i = nearest(player.x, player.z, player.i, 40); player.lat = 0; player.x = PX[i]; player.z = PZ[i]; player.h = HT[i]; player.v = 0; showMsg('Car reset', '', 1);
 }
 function toMenu() {
+  requestAnimationFrame(fitMenuBar);
   state = 'menu'; paused = false; cars.forEach(c => c.mesh.scale.setScalar(1));
   ['hud', 'results', 'replayui', 'pause'].forEach(id => $(id).classList.add('hidden')); $('menu').classList.remove('hidden');
   setupRace(); $('lights').classList.add('hidden'); showMenuDriver();
@@ -1426,23 +1433,39 @@ const podNames = []; const podGroup = new THREE.Group(); podGroup.visible = fals
   const stg = new THREE.Mesh(new THREE.CylinderGeometry(24, 25, .6, 48), stageM); stg.position.y = .3; podGroup.add(stg);
   const [c, g] = cv(1024, 300); g.fillStyle = '#07070f'; g.fillRect(0, 0, 1024, 300); g.fillStyle = '#ff2a6d'; g.font = '900 72px Orbitron, Arial Black, sans-serif'; g.textAlign = 'center'; g.fillText('VEGAS NIGHT', 512, 110); g.fillStyle = '#fff'; g.fillText('GRAND PRIX', 512, 200); g.fillStyle = '#c9a646'; g.font = '700 34px Orbitron, Arial, sans-serif'; g.fillText('MOUNTAIN VISTA EAGLES', 512, 262);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 11.7), new THREE.MeshBasicMaterial({map: ctex(c), color: new THREE.Color(1.3, 1.3, 1.3)})); wall.position.set(0, 7, -14); podGroup.add(wall);
-  const blk = [[0, 2.3, '1ST', 0xc9a646], [-4.8, 1.7, '2ND', 0xbfc4cc], [4.8, 1.25, '3RD', 0xcd7f32]];
-  blk.forEach(([x, h, n, col]) => {
-    const [bc, bg] = cv(640, 200); const hex = '#' + col.toString(16).padStart(6, '0'); const tex = ctex(bc);
-    const draw = name => { // name plate on the block front: place small on top, driver name large below
-      bg.fillStyle = hex; bg.fillRect(0, 0, 640, 200); bg.strokeStyle = '#111'; bg.lineWidth = 8; bg.strokeRect(4, 4, 632, 192);
-      bg.fillStyle = '#111'; bg.textAlign = 'center'; bg.textBaseline = 'middle';
-      bg.font = '900 40px Orbitron, Arial Black'; bg.fillText(n, 320, 46);
-      let fs = 84; bg.font = `900 ${fs}px Orbitron, Arial Black`; while (bg.measureText(name).width > 590 && fs > 28) { fs -= 4; bg.font = `900 ${fs}px Orbitron, Arial Black`; }
-      bg.fillText(name, 320, 128); tex.needsUpdate = true;
-    };
+  // round carbon podium: diamond-plate tops, carbon sides, green LED trim (gold for 1st), glowing step numbers
+  const diamond = (() => { const [c, g] = cv(256, 256); g.fillStyle = '#2a2c31'; g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const cx = x * 32 + (y % 2) * 16 + 8, cy = y * 32 + 16; g.save(); g.translate(cx, cy); g.rotate((x + y) % 2 ? .6 : -.6); const gr = g.createLinearGradient(-10, 0, 10, 0); gr.addColorStop(0, '#4a4d55'); gr.addColorStop(1, '#1c1d22'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, 11, 3, 0, 0, 7); g.fill(); g.restore(); }
+    const t = ctex(c, true); t.repeat.set(5, 5); return t; })();
+  const topM = new THREE.MeshStandardMaterial({map: diamond, bumpMap: diamond, bumpScale: 1.2, color: 0x8a8e98, metalness: .6, roughness: .45, envMap: envTex, envMapIntensity: .6});
+  const sideTex = carbonTex.clone(); sideTex.repeat.set(24, 2); sideTex.needsUpdate = true;
+  const sideM = new THREE.MeshPhysicalMaterial({color: 0x8a8a94, map: sideTex, roughness: .3, metalness: .4, clearcoat: .8, envMap: envTex, envMapIntensity: .8});
+  const rimM = new THREE.MeshStandardMaterial({color: 0x3a3c42, metalness: .9, roughness: .3, envMap: envTex});
+  const GREEN = new THREE.MeshBasicMaterial({color: new THREE.Color(.25, 1.25, .35), toneMapped: false}), GOLD = new THREE.MeshBasicMaterial({color: new THREE.Color(1.3, .9, .2), toneMapped: false}); // just over the glow threshold: crisp light strips, not haze
+  const ring = (r, y, mat, tube = .05, arc = Math.PI * 2, start = 0) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 6, 96, arc), mat); t.rotation.x = Math.PI / 2; t.rotation.z = start; t.position.y = y; return t; };
+  const cyl = (r, h, y, x = 0, z = 0) => { const top = new THREE.Mesh(new THREE.CircleGeometry(r - .12, 64).rotateX(-Math.PI / 2), topM); top.position.set(x, y + h + .002, z); const side = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 64, 1, true), sideM); side.position.set(x, y + h / 2, z); const lip = ring(r - .06, y + h, rimM, .09); lip.position.x = x; lip.position.z = z; podGroup.add(top, side, lip); };
+  const BASE_R = 10, BASE_Y = .6, BASE_H = 1.1;
+  cyl(BASE_R, BASE_H, BASE_Y);
+  const fr = Math.PI * .5 - .62; // front arc (facing the camera) is gold, the rest green, like the reference
+  for (const y of [BASE_Y + .28, BASE_Y + .82]) { podGroup.add(ring(BASE_R + .02, y, GREEN, .045, Math.PI * 2 - 1.24, fr + 1.24 - Math.PI * 2 + Math.PI * 2)); podGroup.add(ring(BASE_R + .02, y, GOLD, .05, 1.24, fr)); }
+  const STEPS = [[0, .9, 3.1, 2.7, '1', GOLD, '#ffc93a'], [-5.5, 0, 2.8, 1.8, '2', GREEN, '#5dff7a'], [5.5, 0, 2.8, 1.25, '3', GREEN, '#5dff7a']];
+  STEPS.forEach(([x, z, r, h, num, led, css]) => {
+    const y0 = BASE_Y + BASE_H; cyl(r, h, y0, x, z);
+    for (const y of [y0 + .14, y0 + h - .14]) { const rg = ring(r + .015, y, led, .04); rg.position.x = x; rg.position.z = z; podGroup.add(rg); }
+    for (const [rr2, w] of [[r * .72, .035], [r * .62, .025], [r * .52, .02]]) { const rg = ring(rr2, y0 + h + .03, led === GOLD ? GREEN : new THREE.MeshBasicMaterial({color: new THREE.Color(.8, .9, .85), toneMapped: false}), w, Math.PI * 1.6, Math.random() * 6); rg.position.x = x; rg.position.z = z; podGroup.add(rg); } // concentric light rings on top
+    // glowing number and driver name, wrapped around the front of the step
+    const [lc, lg] = cv(1024, 256); const lt = ctex(lc);
+    const draw = name => { lg.clearRect(0, 0, 1024, 256); lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.shadowColor = css; lg.shadowBlur = 14; lg.fillStyle = css;
+      lg.font = '900 170px Orbitron, Arial Black, sans-serif'; lg.fillText(num, 512, name ? 96 : 128);
+      if (name) { let fs = 76; lg.font = `900 ${fs}px Orbitron, Arial Black, sans-serif`; while (lg.measureText(name).width > 900 && fs > 26) { fs -= 3; lg.font = `900 ${fs}px Orbitron, Arial Black, sans-serif`; } lg.fillText(name, 512, 214); }
+      lt.needsUpdate = true; };
     draw('');
-    const sm = new THREE.MeshStandardMaterial({color: col, metalness: .7, roughness: .3, envMap: envTex});
-    const b = new THREE.Mesh(new THREE.BoxGeometry(4.6, h, 4.6), sm); b.position.set(x, .6 + h / 2, 0); podGroup.add(b);
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.25), new THREE.MeshBasicMaterial({map: tex, toneMapped: false, color: new THREE.Color(.7, .7, .7)})); plate.position.set(x, .6 + h / 2, 2.32); podGroup.add(plate);
+    const arc = 1.9, band = new THREE.Mesh(new THREE.CylinderGeometry(r + .02, r + .02, Math.min(h - .32, 1.7), 48, 1, true, -arc / 2, arc), new THREE.MeshBasicMaterial({map: lt, transparent: true, toneMapped: false, depthWrite: false, color: new THREE.Color(1.05, 1.05, 1.05)}));
+    band.position.set(x, y0 + h / 2, z); podGroup.add(band);
     podNames.push(draw);
   });
-  for (const [x, col] of [[-14, 0xff2a6d], [0, 0xffffff], [14, 0x29e3ff]]) { const sl = new THREE.SpotLight(col, 1500, 70, .5, .5, 2); sl.position.set(x, 26, 16); sl.target.position.set(0, 0, 0); podGroup.add(sl, sl.target); }
+  podGroup.userData.steps = STEPS.map(([x, z, r, h]) => [x, BASE_Y + BASE_H + h, z]);
+  for (const [x, col] of [[-14, 0xff2a6d], [0, 0xffffff], [14, 0x29e3ff]]) { const sl = new THREE.SpotLight(col, 700, 70, .5, .5, 2); sl.position.set(x, 26, 16); sl.target.position.set(0, 0, 0); podGroup.add(sl, sl.target); }
 }
 /* Podium drivers: each top-3 driver stands on their step in a race suit and helmet, raising a trophy */
 const TROPHY_METALS = [0xd4a017, 0xb8bec8, 0xa0602a]; // gold, silver, bronze
@@ -1514,12 +1537,12 @@ function showPodium() {
   const st = standings(); finalOrder = st; st.forEach((c, k) => c.pos = k + 1);
   ['hud', 'replayui'].forEach(id => $(id).classList.add('hidden')); $('results').classList.remove('hidden');
   podGroup.visible = true; fw.pts.visible = true;
-  const spots = [[0, 2.3], [-4.8, 1.7], [4.8, 1.25]]; const PODIUM_SCALE = 1.6; // drivers and their cars share one scale so the driver fits the car
+  const spots = podGroup.userData.steps; const PODIUM_SCALE = 1.6; // drivers and their cars share one scale so the driver fits the car
   cars.forEach(c => c.mesh.visible = false);
   st.slice(0, 3).forEach((c, k) => {
-    const d = podDrivers[k]; d.scale.setScalar(PODIUM_SCALE); d.position.set(spots[k][0], .6 + spots[k][1], -.3); d.rotation.y = k === 1 ? .25 : k === 2 ? -.25 : 0; // driver on the step, facing the crowd
+    const d = podDrivers[k]; d.scale.setScalar(PODIUM_SCALE); d.position.set(spots[k][0], spots[k][1], spots[k][2] - .3); d.rotation.y = k === 1 ? .25 : k === 2 ? -.25 : 0; // driver on the step, facing the crowd
     d.userData.suit.color.set(c.color); d.userData.helmM.color.copy(c.mesh.userData.helmet.material.color);
-    const v = new THREE.Vector3([0, -10, 10][k], .6, k === 0 ? 8 : 4).applyMatrix4(podGroup.matrixWorld); c.mesh.visible = true; c.mesh.position.copy(v); c.mesh.scale.setScalar(PODIUM_SCALE); c.mesh.rotation.y = podium.h + (k === 0 ? Math.PI / 2 : .35 * (k === 1 ? -1 : 1)); // winner's car parked side-on below the steps // car parked in front of the podium, nose to the camera
+    const v = new THREE.Vector3([0, -13.5, 13.5][k], .6, k === 0 ? 13.2 : 5).applyMatrix4(podGroup.matrixWorld); c.mesh.visible = true; c.mesh.position.copy(v); c.mesh.scale.setScalar(PODIUM_SCALE); c.mesh.rotation.y = podium.h + (k === 0 ? Math.PI / 2 : .35 * (k === 1 ? -1 : 1)); // winner's car parked side-on below the steps // car parked in front of the podium, nose to the camera
     c.mesh.userData.helmet.visible = c.mesh.userData.visor.visible = false;
   });
   const winner = st[0];
@@ -1531,9 +1554,9 @@ function showPodium() {
   $('watch').focus();
 }
 function podiumCam(dt) {
-  podT += dt; const a = Math.sin(podT * .16) * .45, r = 20; // slow sweep across the front so the names stay readable
-  const p = new THREE.Vector3(Math.sin(a) * r, 9 + Math.sin(podT * .3) * .6, Math.cos(a) * r).applyMatrix4(podGroup.matrixWorld);
-  camera.position.copy(p); camera.lookAt(new THREE.Vector3(0, 3.0, 1).applyMatrix4(podGroup.matrixWorld));
+  podT += dt; const a = Math.sin(podT * .16) * .4, r = 27; // slow sweep across the front so the names stay readable
+  const p = new THREE.Vector3(Math.sin(a) * r, 8.5 + Math.sin(podT * .3) * .5, Math.cos(a) * r).applyMatrix4(podGroup.matrixWorld);
+  camera.position.copy(p); camera.lookAt(new THREE.Vector3(0, 2.6, 3.5).applyMatrix4(podGroup.matrixWorld));
   fw.update(dt, podium.x, podium.z);
 }
 
