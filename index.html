@@ -303,8 +303,8 @@ const CONFIG = {
 /* =====================================================================
    SECTION 2 · RENDERER, SKY AND GROUND
    ===================================================================== */
-const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+const renderer = new THREE.WebGLRenderer({antialias: false, powerPreference: 'high-performance'}); // the scene renders through the bloom composer, so canvas MSAA was pure cost
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.2;
@@ -340,7 +340,8 @@ addEventListener('resize', onResize);
 function fitMenuBar() { const b = document.querySelector('.mbar'); if (!b) return; b.style.zoom = 1; const need = b.scrollWidth, have = b.clientWidth; b.style.zoom = need > have ? (have / need).toFixed(3) : 1; }
 addEventListener('resize', fitMenuBar); setTimeout(fitMenuBar, 0); document.fonts && document.fonts.ready.then(fitMenuBar);
 // phones and tablets report the new size a moment after turning sideways, so resize again once rotation settles
-const settleResize = () => { onResize(); setTimeout(onResize, 250); setTimeout(onResize, 700); };
+let lastW = 0, lastH = 0, rsT = 0; const sizeIfChanged = () => { if (innerWidth === lastW && innerHeight === lastH) return; lastW = innerWidth; lastH = innerHeight; onResize(); };
+const settleResize = () => { clearTimeout(rsT); sizeIfChanged(); rsT = setTimeout(() => { sizeIfChanged(); setTimeout(sizeIfChanged, 450); }, 250); }; // only rebuild render targets when the size really changed
 addEventListener('orientationchange', settleResize);
 if (window.visualViewport) visualViewport.addEventListener('resize', settleResize);
 
@@ -602,63 +603,80 @@ const stands = [[-170, 90, -1], [Math.round(L * .31), Math.round(L * .31) + 160,
   const mat = new THREE.MeshStandardMaterial({roughness: .82, metalness: 0, emissive: 0x24242e});
   const skinMat = new THREE.MeshStandardMaterial({roughness: .6, metalness: 0, emissive: 0x3a2a24});
   const fabric = new THREE.MeshStandardMaterial({roughness: .9, metalness: 0, emissive: 0x26262e});
-  const shoesG = mergeGeometries([-1, 1].map(sd => new THREE.CapsuleGeometry(.05, .14, 3, 8).rotateX(Math.PI / 2).scale(1, .7, 1).translate(sd * .085, .035, .035)));
-  const legsG = mergeGeometries([-1, 1].map(sd => new THREE.LatheGeometry([V2(.001, .05), V2(.048, .06), V2(.052, .2), V2(.06, .26), V2(.072, .38), V2(.082, .46), V2(.09, .5), V2(.001, .5)], 10).translate(sd * .085, 0, 0)));
-  const torsoG = new THREE.LatheGeometry([V2(.001, .47), V2(.16, .48), V2(.17, .55), V2(.155, .66), V2(.17, .76), V2(.19, .84), V2(.2, .88), V2(.16, .92), V2(.07, .95), V2(.001, .955)], 14); torsoG.scale(1, 1, .64);
-  const headG = (() => { // skull, jaw, nose, ears and neck as one skin-coloured piece
-    const skull = new THREE.SphereGeometry(.1, 16, 14); { const p = skull.attributes.position; for (let q = 0; q < p.count; q++) { let x = p.getX(q), y = p.getY(q), z = p.getZ(q); if (y < 0) { const t = 1 + y * 2.6; x *= t; z = z > 0 ? z * (1 + y * 1.2) : z * t; } p.setXYZ(q, x * .9, y * 1.18, z); } skull.computeVertexNormals(); } skull.translate(0, 1.07, 0); // egg-shaped head tapering to the chin
-    const nose = new THREE.ConeGeometry(.016, .04, 6); nose.rotateX(Math.PI / 2 + .35); nose.translate(0, 1.06, .096);
-    const ears = [-1, 1].map(sd => new THREE.SphereGeometry(.022, 6, 6).scale(.5, 1, .8).translate(sd * .088, 1.07, 0));
-    const neck = new THREE.CylinderGeometry(.04, .046, .09, 10); neck.translate(0, .955, 0);
-    return mergeGeometries([skull, nose, ...ears, neck].map(g => g.index ? g.toNonIndexed() : g));
+  const NI = g => g.index ? g.toNonIndexed() : g;
+  // low-poly parts: fans are seen at speed from the track, so shape matters more than polygon count
+  const shoesG = mergeGeometries([-1, 1].map(sd => NI(new THREE.BoxGeometry(.09, .06, .2).translate(sd * .085, .03, .035))));
+  const legsG = mergeGeometries([-1, 1].map(sd => NI(new THREE.LatheGeometry([V2(.046, .05), V2(.055, .24), V2(.075, .4), V2(.09, .5), V2(.001, .5)], 6).translate(sd * .085, 0, 0))));
+  const torsoG = new THREE.LatheGeometry([V2(.15, .47), V2(.165, .58), V2(.16, .7), V2(.195, .85), V2(.16, .92), V2(.06, .955)], 8); torsoG.scale(1, 1, .64);
+  const headG = (() => {
+    const skull = new THREE.SphereGeometry(.1, 10, 8); { const p = skull.attributes.position; for (let q = 0; q < p.count; q++) { let x = p.getX(q), y = p.getY(q), z = p.getZ(q); if (y < 0) { const t = 1 + y * 2.6; x *= t; z = z > 0 ? z * (1 + y * 1.2) : z * t; } p.setXYZ(q, x * .9, y * 1.18, z); } skull.computeVertexNormals(); } skull.translate(0, 1.07, 0);
+    const nose = new THREE.ConeGeometry(.016, .04, 4); nose.rotateX(Math.PI / 2 + .35); nose.translate(0, 1.06, .096);
+    const neck = new THREE.CylinderGeometry(.04, .046, .09, 6, 1, true); neck.translate(0, .955, 0);
+    return mergeGeometries([skull, nose, neck].map(NI));
   })();
-  const eyesG = mergeGeometries([new THREE.BoxGeometry(.04, .008, .01).translate(0, 1.025, .094).toNonIndexed(), ...[-1, 1].map(sd => new THREE.SphereGeometry(.017, 6, 5).scale(1, .8, .6).translate(sd * .034, 1.085, .085).toNonIndexed())]); // eyes and mouth
-  const browG = mergeGeometries([-1, 1].map(sd => new THREE.BoxGeometry(.04, .012, .012).translate(sd * .034, 1.11, .088)));
+  const faceG = mergeGeometries([new THREE.BoxGeometry(.04, .008, .01).translate(0, 1.025, .094), ...[-1, 1].map(sd => new THREE.BoxGeometry(.026, .018, .01).translate(sd * .034, 1.085, .09)), ...[-1, 1].map(sd => new THREE.BoxGeometry(.04, .012, .012).translate(sd * .034, 1.11, .088))].map(NI)); // mouth, eyes, brows
   const hairStyles = [ // short crop, long hair, baseball cap, curly/afro
-    (() => { const g = new THREE.SphereGeometry(.106, 14, 8, 0, Math.PI * 2, 0, Math.PI * .42); g.scale(.92, 1.1, 1.05); g.translate(0, 1.085, -.01); return g; })(),
-    (() => { const top = new THREE.SphereGeometry(.108, 14, 8, 0, Math.PI * 2, 0, Math.PI * .44); top.scale(.94, 1.1, 1.06); top.translate(0, 1.083, -.012); const back = new THREE.CapsuleGeometry(.085, .14, 4, 10); back.scale(1.05, 1, .55); back.translate(0, 1.0, -.055); return mergeGeometries([top, back].map(g => g.index ? g.toNonIndexed() : g)); })(),
-    (() => { const crown = new THREE.SphereGeometry(.11, 14, 8, 0, Math.PI * 2, 0, Math.PI * .45); crown.scale(.94, 1.05, 1.04); crown.translate(0, 1.1, -.005); const brim = new THREE.CylinderGeometry(.075, .075, .012, 14, 1, false, -Math.PI / 2 - .9, 1.8); brim.scale(1, 1, 1.4); brim.translate(0, 1.115, .06); return mergeGeometries([crown, brim].map(g => g.index ? g.toNonIndexed() : g)); })(),
-    (() => { const g = new THREE.IcosahedronGeometry(.125, 2); g.scale(.95, .92, .98); g.translate(0, 1.1, -.012); return g; })(),
+    (() => { const g = new THREE.SphereGeometry(.106, 10, 4, 0, Math.PI * 2, 0, Math.PI * .42); g.scale(.92, 1.1, 1.05); g.translate(0, 1.085, -.01); return g; })(),
+    (() => { const top = new THREE.SphereGeometry(.108, 10, 4, 0, Math.PI * 2, 0, Math.PI * .44); top.scale(.94, 1.1, 1.06); top.translate(0, 1.083, -.012); const back = new THREE.CapsuleGeometry(.085, .14, 2, 6); back.scale(1.05, 1, .55); back.translate(0, 1.0, -.055); return mergeGeometries([top, back].map(NI)); })(),
+    (() => { const crown = new THREE.SphereGeometry(.11, 10, 4, 0, Math.PI * 2, 0, Math.PI * .45); crown.scale(.94, 1.05, 1.04); crown.translate(0, 1.1, -.005); const brim = new THREE.CylinderGeometry(.075, .075, .012, 6, 1, false, -Math.PI / 2 - .9, 1.8); brim.scale(1, 1, 1.4); brim.translate(0, 1.115, .06); return mergeGeometries([crown, brim].map(NI)); })(),
+    (() => { const g = new THREE.IcosahedronGeometry(.125, 1); g.scale(.95, .92, .98); g.translate(0, 1.1, -.012); return g; })(),
   ];
-  const armG = new THREE.LatheGeometry([V2(.001, 0), V2(.05, -.02), V2(.048, -.14), V2(.042, -.24), V2(.036, -.36), V2(.03, -.43), V2(.001, -.44)], 8); // shoulder to wrist, pivot at the shoulder
-  const handG = (() => { const palm = new THREE.SphereGeometry(.034, 8, 6); palm.scale(.8, 1.25, .5); palm.translate(0, -.47, 0); const thumb = new THREE.CapsuleGeometry(.011, .03, 2, 5); thumb.rotateZ(.5); thumb.translate(.025, -.46, .012); return mergeGeometries([palm, thumb].map(g => g.index ? g.toNonIndexed() : g)); })();
-  const sleeveG = new THREE.LatheGeometry([V2(.001, .02), V2(.062, .0), V2(.064, -.08), V2(.058, -.15), V2(.001, -.151)], 10); // short sleeve over the upper arm
-  const IM = (g, m, c) => { const x = new THREE.InstancedMesh(g, m, c); x.frustumCulled = false; return x; };
-  const shoes = IM(shoesG, mat, n), legs = IM(legsG, fabric, n), torso = IM(torsoG, fabric, n), head = IM(headG, skinMat, n), eyes = IM(eyesG, mat, n), brows = IM(browG, mat, n), arms = IM(armG, fabric, n * 2), hands = IM(handG, skinMat, n * 2), sleeves = IM(sleeveG, fabric, n * 2);
-  const styleOf = people.map(() => { const r = rnd(); return r < .38 ? 0 : r < .66 ? 1 : r < .88 ? 2 : 3; });
-  const hairs = hairStyles.map((g, si) => IM(g, si === 2 ? fabric : mat, styleOf.filter(x => x === si).length)); const hairIdx = [0, 0, 0, 0];
-  const m = new THREE.Object3D(), col = new THREE.Color();
+  const armG = new THREE.LatheGeometry([V2(.05, -.02), V2(.046, -.18), V2(.034, -.38), V2(.001, -.44)], 6); // shoulder to wrist, pivot at the shoulder
+  const handG = (() => { const palm = new THREE.SphereGeometry(.034, 5, 4); palm.scale(.8, 1.25, .5); palm.translate(0, -.47, 0); return palm; })();
+  const sleeveG = new THREE.LatheGeometry([V2(.062, .0), V2(.064, -.08), V2(.058, -.15)], 6); // short sleeve over the upper arm
   const skins = ['#f3d0b5', '#e8b996', '#d29a74', '#b47a55', '#8d5a3b', '#6b4329', '#4a2e1d'];
   const hairC = ['#120c08', '#2b1b10', '#4a3020', '#7a5232', '#b08850', '#d8c08a', '#2a2a2a', '#8a8a8a'];
   const pants = ['#1c2233', '#2b3a55', '#3a3a40', '#141418', '#4a4038', '#5a6a80', '#c8c0b0'];
   const shoeC = ['#f2f2f2', '#141414', '#3a2a1c', '#c9c9c9', '#1d4ed8'];
   const capC = ['#0b6e3f', '#e10600', '#1d4ed8', '#111111', '#c9a646', '#ffffff'];
-  const wavers = [], pick = a => a[Math.floor(rnd() * a.length)];
-  people.forEach(([x, y, z, h0], k) => {
-    const h = h0 + rr(-.25, .25), sc = rr(.9, 1.1), girth = rr(.92, 1.12);
-    m.position.set(x, y, z); m.rotation.set(0, h, 0); m.scale.set(sc * girth, sc, sc * girth); m.updateMatrix();
-    for (const im of [shoes, legs, torso, head, eyes, brows]) im.setMatrixAt(k, m.matrix);
-    const si = styleOf[k], hm = hairs[si]; hm.setMatrixAt(hairIdx[si], m.matrix);
-    const shirt = pick(cols), skin = pick(skins), longSleeve = rnd() < .45;
-    torso.setColorAt(k, col.set(shirt)); legs.setColorAt(k, col.set(pick(pants))); shoes.setColorAt(k, col.set(pick(shoeC)));
-    head.setColorAt(k, col.set(skin)); eyes.setColorAt(k, col.set('#0d0a08')); const hc = pick(hairC); brows.setColorAt(k, col.set(hc));
-    hm.setColorAt(hairIdx[si]++, col.set(si === 2 ? pick(capC) : hc));
-    const wave = rnd() < .25; if (wave) wavers.push(k);
-    for (const sd of [-1, 1]) {
-      const ai = k * 2 + (sd > 0 ? 1 : 0), a = new THREE.Object3D(); a.position.set(sd * .19, .87, 0); a.rotation.set(wave ? 0 : rr(-.15, .1), 0, sd * (wave ? 2.6 : .1)); a.updateMatrix();
-      const mm = m.matrix.clone().multiply(a.matrix); arms.setMatrixAt(ai, mm); hands.setMatrixAt(ai, mm); sleeves.setMatrixAt(ai, mm); sleeves.setColorAt(ai, col.set(shirt));
-      arms.setColorAt(ai, col.set(longSleeve ? shirt : skin)); hands.setColorAt(ai, col.set(skin));
-    }
-    people[k] = [x, y, z, h, sc, girth, wave ? rr(0, 6.28) : 0, wave ? rr(5, 9) : 0];
-  });
-  scene.add(shoes, legs, torso, head, eyes, brows, arms, hands, sleeves, ...hairs);
-  const A = new THREE.Object3D(), M = new THREE.Matrix4(), B = new THREE.Object3D();
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  // the crowd is split into chunks along the stands. Chunks behind the camera are skipped,
+  // and distant chunks drop the small parts (faces, hands, sleeves) nobody can see from the car.
+  const CH = 640, m = new THREE.Object3D(), col = new THREE.Color(), A = new THREE.Object3D(), M = new THREE.Matrix4(), B = new THREE.Object3D();
+  const chunks = [];
+  for (let c0 = 0; c0 < n; c0 += CH) {
+    const ppl = people.slice(c0, Math.min(n, c0 + CH)), cn = ppl.length;
+    const styleOf = ppl.map(() => { const r = rnd(); return r < .38 ? 0 : r < .66 ? 1 : r < .88 ? 2 : 3; });
+    const IM = (g, mt, c) => new THREE.InstancedMesh(g, mt, Math.max(1, c));
+    const shoes = IM(shoesG, mat, cn), legs = IM(legsG, fabric, cn), torso = IM(torsoG, fabric, cn), head = IM(headG, skinMat, cn), face = IM(faceG, mat, cn), arms = IM(armG, fabric, cn * 2), hands = IM(handG, skinMat, cn * 2), sleeves = IM(sleeveG, fabric, cn * 2);
+    const hairs = hairStyles.map((g, si) => IM(g, si === 2 ? fabric : mat, styleOf.filter(x => x === si).length)); const hairIdx = [0, 0, 0, 0];
+    const wavers = [], data = [];
+    ppl.forEach(([x, y, z, h0], k) => {
+      const h = h0 + rr(-.25, .25), sc = rr(.9, 1.1), girth = rr(.92, 1.12);
+      m.position.set(x, y, z); m.rotation.set(0, h, 0); m.scale.set(sc * girth, sc, sc * girth); m.updateMatrix();
+      for (const im of [shoes, legs, torso, head, face]) im.setMatrixAt(k, m.matrix);
+      const si = styleOf[k], hm = hairs[si]; hm.setMatrixAt(hairIdx[si], m.matrix);
+      const shirt = pick(cols), skin = pick(skins), longSleeve = rnd() < .45, hc = pick(hairC);
+      torso.setColorAt(k, col.set(shirt)); legs.setColorAt(k, col.set(pick(pants))); shoes.setColorAt(k, col.set(pick(shoeC)));
+      head.setColorAt(k, col.set(skin)); face.setColorAt(k, col.set('#0d0a08'));
+      hm.setColorAt(hairIdx[si]++, col.set(si === 2 ? pick(capC) : hc));
+      const wave = rnd() < .25; if (wave) wavers.push(k);
+      for (const sd of [-1, 1]) {
+        const ai = k * 2 + (sd > 0 ? 1 : 0); A.position.set(sd * .19, .87, 0); A.rotation.set(wave ? 0 : rr(-.15, .1), 0, sd * (wave ? 2.6 : .1)); A.updateMatrix();
+        M.multiplyMatrices(m.matrix, A.matrix); arms.setMatrixAt(ai, M); hands.setMatrixAt(ai, M); sleeves.setMatrixAt(ai, M);
+        sleeves.setColorAt(ai, col.set(shirt)); arms.setColorAt(ai, col.set(longSleeve ? shirt : skin)); hands.setColorAt(ai, col.set(skin));
+      }
+      data[k] = [x, y, z, h, sc, girth, wave ? rr(0, 6.28) : 0, wave ? rr(5, 9) : 0];
+    });
+    const all = [shoes, legs, torso, head, face, arms, hands, sleeves, ...hairs];
+    for (const im of all) { im.computeBoundingSphere(); im.boundingSphere.radius += 1.5; im.frustumCulled = true; }
+    const center = shoes.boundingSphere.center.clone(), radius = shoes.boundingSphere.radius;
+    scene.add(...all);
+    chunks.push({arms, hands, sleeves, small: [face, hands, sleeves], wavers, data, center, radius, near: true});
+  }
+  const fr = new THREE.Frustum(), PM = new THREE.Matrix4(), SPH = new THREE.Sphere();
   crowdWave = (t) => {
-    for (const k of wavers) {
-      const [x, y, z, h, sc, girth, ph, sp] = people[k]; B.position.set(x, y, z); B.rotation.set(0, h, 0); B.scale.set(sc * girth, sc, sc * girth); B.updateMatrix();
-      for (const sd of [-1, 1]) { A.position.set(sd * .19, .87, 0); A.rotation.set(0, 0, sd * (2.5 + Math.sin(t * sp + ph + sd) * .45)); A.updateMatrix(); M.multiplyMatrices(B.matrix, A.matrix); const ai = k * 2 + (sd > 0 ? 1 : 0); arms.setMatrixAt(ai, M); hands.setMatrixAt(ai, M); sleeves.setMatrixAt(ai, M); }
+    PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); fr.setFromProjectionMatrix(PM);
+    for (const ch of chunks) {
+      const d = camera.position.distanceTo(ch.center) - ch.radius, near = d < 90;
+      if (near !== ch.near) { ch.near = near; ch.small.forEach(o => o.visible = near); }
+      if (!near || !fr.intersectsSphere(SPH.set(ch.center, ch.radius))) continue; // only animate fans you can actually see up close
+      for (const k of ch.wavers) {
+        const [x, y, z, h, sc, girth, ph, sp] = ch.data[k]; B.position.set(x, y, z); B.rotation.set(0, h, 0); B.scale.set(sc * girth, sc, sc * girth); B.updateMatrix();
+        for (const sd of [-1, 1]) { A.position.set(sd * .19, .87, 0); A.rotation.set(0, 0, sd * (2.5 + Math.sin(t * sp + ph + sd) * .45)); A.updateMatrix(); M.multiplyMatrices(B.matrix, A.matrix); const ai = k * 2 + (sd > 0 ? 1 : 0); ch.arms.setMatrixAt(ai, M); ch.hands.setMatrixAt(ai, M); ch.sleeves.setMatrixAt(ai, M); }
+      }
+      ch.arms.instanceMatrix.needsUpdate = ch.hands.instanceMatrix.needsUpdate = ch.sleeves.instanceMatrix.needsUpdate = true;
     }
-    arms.instanceMatrix.needsUpdate = hands.instanceMatrix.needsUpdate = sleeves.instanceMatrix.needsUpdate = true;
   };
 }
 // buildings
@@ -811,6 +829,40 @@ function animatePads(t) { for (const p of pads) p.chev.forEach((c, q) => { const
     }
     pads.push({s, tex: t, chev});
   }
+}
+
+/* turn warnings: neon yellow arrow boards on the outside wall before each corner, flashing in a chase toward the turn.
+   All boards share three instanced meshes, so they cost almost nothing to draw. */
+let animateTurnSigns = () => {};
+{
+  const arrowTex = left => { const [c, g] = cv(256, 128); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#fff'; g.lineWidth = 16; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = '#fff'; g.shadowBlur = 10;
+    for (let k = 0; k < 3; k++) { const x = 52 + k * 70; g.beginPath(); g.moveTo(x + 22, 24); g.lineTo(x - 22, 64); g.lineTo(x + 22, 104); g.stroke(); }
+    g.lineWidth = 6; g.strokeRect(6, 6, 244, 116);
+    const t = ctex(c); if (!left) { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; } return t; };
+  const signs = []; // [index along track, side (+1 left wall), left turn?, order 0 far .. 2 near]
+  const inCorner = i => Math.abs(KA[im(i)]) > .0055;
+  let i = 0; const corners = [];
+  while (i < N) { if (Math.abs(KA[i]) > .0075) { let j = i; while (j < N && Math.abs(KA[j]) > .0055) j++; corners.push([i, KA[(i + j) >> 1] > 0]); i = j + 1; } else i++; }
+  for (const [ci, left] of corners) {
+    let entry = ci; for (let k = 0; k < 40 && inCorner(entry - 1); k++) entry--; // back up to where the bend really starts
+    [150, 100, 50].forEach((d, q) => { const si = im(entry - Math.round(d / DS)); if (!inCorner(si)) signs.push([si, left ? -1 : 1, left, q]); });
+  }
+  if (signs.length) {
+    const backG = new THREE.BoxGeometry(5, 2.6, .18), faceG = new THREE.PlaneGeometry(4.6, 2.3);
+    const backs = new THREE.InstancedMesh(backG, new THREE.MeshStandardMaterial({color: 0x1a1a1e, roughness: .6, metalness: .5}), signs.length);
+    const mk = left => { const list = signs.filter(x => x[2] === left); const mesh = new THREE.InstancedMesh(faceG, new THREE.MeshBasicMaterial({map: arrowTex(left), toneMapped: false, fog: false}), Math.max(1, list.length)); mesh.count = list.length; return {mesh, list}; };
+    const faces = [mk(true), mk(false)], o = new THREE.Object3D(), col = new THREE.Color();
+    signs.forEach(([si, sd], k) => { const off = sd * (WALL - .2); o.position.set(PX[si] + LX[si] * off, 2.6, PZ[si] + LZ[si] * off); o.rotation.set(0, HT[si] + Math.PI, 0); o.updateMatrix(); backs.setMatrixAt(k, o.matrix); });
+    for (const f of faces) f.list.forEach(([si, sd], k) => { const off = sd * (WALL - .2); o.position.set(PX[si] + LX[si] * off - TX[si] * .1, 2.6, PZ[si] + LZ[si] * off - TZ[si] * .1); o.rotation.set(0, HT[si] + Math.PI, 0); o.updateMatrix(); f.mesh.setMatrixAt(k, o.matrix); f.mesh.setColorAt(k, col.setRGB(0, 0, 0)); });
+    scene.add(backs, ...faces.map(f => f.mesh));
+    const on = new THREE.Color(2.6, 2.2, .15), dim = new THREE.Color(.35, .28, .02); // neon yellow, bright enough to bloom
+    animateTurnSigns = t => {
+      const step = Math.floor(t * 5) % 4; // boards light up far to near, then all flash, about 1.25 times a second
+      for (const f of faces) { f.list.forEach(([, , , q], k) => f.mesh.setColorAt(k, (step === 3 ? true : q <= step) ? on : dim)); if (f.mesh.instanceColor) f.mesh.instanceColor.needsUpdate = true; }
+    };
+    animateTurnSigns(0);
+  }
+  window.__turnSigns = signs.map(([si, sd, left, q]) => [si, sd, left, q]);
 }
 
 /* =====================================================================
@@ -966,8 +1018,20 @@ try { const sv = JSON.parse(localStorage.getItem('vngp2') || '{}'); Object.assig
 if (![1, 3, 5].includes(+settings.laps)) settings.laps = 1; if (!CONFIG.playerColors.some(([, c]) => c === settings.color)) settings.color = '#ffd400';
 const saveSettings = () => { try { localStorage.setItem('vngp2', JSON.stringify(settings)); } catch (e) {} };
 // GRAPHICS setting: Standard keeps older laptops smooth; Ultra renders sharper with richer lighting and detail
+// automatic performance guard: watches the frame rate during a race and lowers render resolution if a machine can't keep up
+const PERF = {scale: 1, acc: 0, frames: 0, slow: 0, fast: 0};
+function perfWatch(rawDt) {
+  if (state !== 'race' || paused || document.hidden) { PERF.acc = PERF.frames = 0; return; }
+  PERF.acc += rawDt; PERF.frames++;
+  if (PERF.acc < 2) return;
+  const fps = PERF.frames / PERF.acc; PERF.acc = PERF.frames = 0;
+  if (fps < 45 && PERF.scale > .55) { if (++PERF.slow >= 1) { PERF.scale = Math.max(.55, PERF.scale - .15); PERF.slow = 0; applyQuality(); } }
+  else if (fps > 58 && PERF.scale < 1) { if (++PERF.fast >= 3) { PERF.scale = Math.min(1, PERF.scale + .1); PERF.fast = 0; applyQuality(); } }
+  else PERF.slow = PERF.fast = 0;
+  if (PERF.scale <= .55 && fps < 30) bloom.enabled = false; // last resort on very slow machines
+}
 function applyQuality() {
-  const ultra = true, pr = Math.min(devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2); // graphics are always Ultra; phones cap sharpness to stay smooth
+  const ultra = true, pr = Math.min(devicePixelRatio || 1, 1.25) * PERF.scale; // Ultra look; render resolution capped, and lowered automatically on slower machines
   renderer.setPixelRatio(pr); composer.setPixelRatio(pr); onResize();
   bloom.strength = ultra ? .9 : .8;
   QUALITY_HOOKS.forEach(f => f(ultra));
@@ -1623,10 +1687,10 @@ function menuCam(dt) {
 let last = performance.now(), sphereT = 0, waveAcc = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  animatePads(now / 1000);
+  animatePads(now / 1000); animateTurnSigns(now / 1000);
   if (beaconM) beaconM.color.setRGB((now % 1600) < 700 ? 4 : .25, .12, .08);
   if (!$('flag').classList.contains('hidden')) drawFlag(now / 1000);
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const rawDt = (now - last) / 1000, dt = Math.min(.05, rawDt); last = now; perfWatch(rawDt);
   sphere.rotation.y += dt * .05; sphereT += dt; if (sphereT > CONFIG.sphereSeconds) { sphereT = 0; sphereMode = (sphereMode + 1) % CONFIG.sphereLogos.length; drawSphere(); }
   pads.forEach(p => p.tex.offset.y -= dt * 1.6);
   waveAcc += dt; if (waveAcc > 1 / 30) { waveAcc = 0; crowdWave(now / 1000); }
