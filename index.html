@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 /* ================= MENU (dark F1 broadcast style) ================= */
 #menu{flex-direction:column;justify-content:space-between;align-items:stretch;background:linear-gradient(180deg,rgba(3,3,8,.92) 0,rgba(3,3,8,.35) 150px,rgba(3,3,8,0) 260px,rgba(3,3,8,0) calc(100% - 330px),rgba(3,3,8,.88) calc(100% - 170px))}
-.mtop{display:flex;align-items:center;gap:16px;padding:18px max(3vw,18px);border-bottom:1px solid rgba(255,255,255,.08)}
+.mtop{display:flex;align-items:center;gap:16px;padding:18px max(3vw,18px,calc(env(safe-area-inset-right) + 14px)) 18px max(3vw,18px,calc(env(safe-area-inset-left) + 14px));border-bottom:1px solid rgba(255,255,255,.08)}
 .mtop img{width:64px}
 .mtop h1{margin:0;font:900 clamp(20px,2.6vw,30px)/1.05 Orbitron,sans-serif;letter-spacing:.02em}
 .mtop p{margin:2px 0 0;color:#b9b5c6;font-size:15px}
@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stripe{height:4px;background:linear-gradient(90deg,var(--neon) 0 60%,#fff 60% 62%,var(--gold) 62%)}
 .mcar{align-self:center;text-align:center;margin-top:auto;margin-bottom:8px}
 .mbar>*{flex-shrink:0}.mbar h2{white-space:nowrap}.swatches button{flex-shrink:0}
-.mbar{display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:flex-end;gap:18px 24px;padding:16px max(3vw,18px) 14px;background:repeating-linear-gradient(45deg,#0d0d12 0 6px,#111118 6px 12px);border-top:1px solid rgba(255,255,255,.1)}
+.mbar{display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:flex-end;gap:18px 24px;padding:16px max(3vw,18px,calc(env(safe-area-inset-right) + 14px)) 14px max(3vw,18px,calc(env(safe-area-inset-left) + 14px));background:repeating-linear-gradient(45deg,#0d0d12 0 6px,#111118 6px 12px);border-top:1px solid rgba(255,255,255,.1)}
 .grp h2{margin:0 0 8px;font:800 11px Orbitron,sans-serif;letter-spacing:.12em;color:#8d899c}
 #pname{width:160px;height:40px;background:#06060a;border:1px solid rgba(255,255,255,.18);border-radius:6px;color:#fff;font:700 16px "Titillium Web",sans-serif;padding:0 12px;text-transform:uppercase;letter-spacing:.04em}
 #pname:focus{outline:2px solid var(--neon);border-color:transparent}
@@ -142,7 +142,7 @@ body.touch #pos{font-size:26px}
 body.touch #flag{top:84px;transform:translateX(-50%) scale(.85)}
 body.touch #board{transform:scale(.72);transform-origin:top left}
 @media(orientation:portrait){body.touch #rotate{display:flex;position:fixed;inset:0;z-index:40;background:#05050ccc;flex-direction:column;align-items:center;justify-content:center;font:800 18px Orbitron,sans-serif;color:#fff;text-align:center;gap:10px}body.touch #rotate div{font-size:54px;color:var(--neon)}}
-@media(max-height:500px){#menu .mtop{padding:8px 14px}#menu h1{font-size:18px}#menu .mtop p{display:none}.mbar{gap:8px 14px;padding:8px 14px}.grp h2{margin-bottom:4px}.keys{display:none}#menu{overflow:auto}.mcar{display:none}#go{min-height:44px;font-size:16px}}
+@media(max-height:500px){#menu{background:linear-gradient(180deg,rgba(3,3,8,.92) 0,rgba(3,3,8,.7) 60px,rgba(3,3,8,0) 120px)}#menu .mtop{padding:8px max(28px,calc(env(safe-area-inset-right) + 14px)) 8px max(28px,calc(env(safe-area-inset-left) + 14px))}#menu h1{font-size:18px}#menu .mtop p{display:none}.mbar{gap:8px 14px;padding:8px max(28px,calc(env(safe-area-inset-right) + 14px)) max(8px,env(safe-area-inset-bottom)) max(28px,calc(env(safe-area-inset-left) + 14px))}.grp h2{margin-bottom:4px}.keys{display:none}#menu{overflow:auto}.mcar{display:none}#go{min-height:44px;font-size:16px}}
 
 /* short (sideways phone) screens: shrink the start and intro screens so every button stays on screen */
 @media(max-height:520px){#boot{padding:10px;justify-content:center}#boot img{width:auto;height:min(26vh,110px)}#boot h1{font-size:clamp(24px,8vh,40px);margin:6px 0 4px}#boot p{margin:0 0 10px;font-size:14px}.cta{padding:10px 28px;font-size:17px}#skip{right:14px;bottom:14px}#introPh h1{font-size:clamp(26px,10vh,52px)}}
@@ -330,7 +330,9 @@ if (DAY) CONFIG.bannerWords = CONFIG.bannerWords.map(b => b[0] === 'VEGAS NIGHT 
    ===================================================================== */
 const renderer = new THREE.WebGLRenderer({antialias: false, powerPreference: 'high-performance'}); // the scene renders through the bloom composer, so canvas MSAA was pure cost
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
-renderer.setSize(innerWidth, innerHeight);
+// size from the full-screen stage box, not innerWidth/innerHeight: iPhone Safari reports a short height while its toolbar is showing, which left a black band under the scene
+const VW = () => ($('stage') && $('stage').clientWidth) || innerWidth, VH = () => ($('stage') && $('stage').clientHeight) || innerHeight;
+renderer.setSize(VW(), VH(), false); // false = CSS keeps the canvas stretched to 100% of the screen
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = DAY ? 1.0 : 1.2;
 $('stage').appendChild(renderer.domElement);
@@ -338,7 +340,7 @@ const QUALITY_HOOKS = []; // sections register (ultra) => {...} here to switch e
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(DAY ? 0x8fbbe8 : 0x05050c);
 scene.fog = DAY ? new THREE.FogExp2(0xc4d8ea, 0.00028) : new THREE.FogExp2(0x160c22, 0.00042);
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.12, 10000) // tighter near/far range = steadier depth, no flicker;
+const camera = new THREE.PerspectiveCamera(68, VW() / VH(), 0.12, 10000) // tighter near/far range = steadier depth, no flicker;
 const pmrem = new THREE.PMREMGenerator(renderer);
 // night-city reflection map: dark sky, warm street-light strips overhead and coloured neon around the horizon,
 // so paint, helmets, trophies and wet asphalt pick up believable Vegas reflections
@@ -364,18 +366,18 @@ const envTex = DAY ? (() => { // daylight reflection map: blue sky, bright hazy 
   for (let k = 0; k < 6; k++) panel(14, 1.2, new THREE.Color(2.2, 1.85, 1.3), (k - 2.5) * 12, 30, rr(-12, 12)); // warm street lights overhead
   const t = pmrem.fromScene(es, 0.02).texture; es.traverse(o => { if (o.geometry) o.geometry.dispose(); }); return t;
 })();
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, {type: THREE.HalfFloatType, samples: 4})); // 4x multisampling: stops thin lights and window rows from shimmering/flickering as you drive
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(VW(), VH(), {type: THREE.HalfFloatType, samples: 4})); // 4x multisampling: stops thin lights and window rows from shimmering/flickering as you drive
 composer.addPass(new RenderPass(scene, camera));
-const bloom = DAY ? new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.4, 0.95) : new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.45, 0.75);
+const bloom = DAY ? new UnrealBloomPass(new THREE.Vector2(VW(), VH()), 0.22, 0.4, 0.95) : new UnrealBloomPass(new THREE.Vector2(VW(), VH()), 0.4, 0.45, 0.75);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
-function onResize() { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function onResize() { const w = VW(), h = VH(); renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', onResize);
 // keep the menu options on a single line at any window size by shrinking the whole bar to fit
-function fitMenuBar() { const b = document.querySelector('.mbar'); if (!b) return; b.style.zoom = 1; const need = b.scrollWidth, have = b.clientWidth; b.style.zoom = need > have ? (have / need).toFixed(3) : 1; }
+function fitMenuBar() { const b = document.querySelector('.mbar'); if (!b) return; b.style.zoom = 1; b.style.paddingLeft = b.style.paddingRight = ''; const cs = getComputedStyle(b), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, W = b.clientWidth, C = b.scrollWidth - pl - pr, z = Math.min(1, (W - pl - pr) / C); if (z < 1) { b.style.zoom = z.toFixed(3); b.style.paddingLeft = (pl / z) + 'px'; b.style.paddingRight = (pr / z) + 'px'; } } // the side padding stays its full size after shrinking, so nothing sits under the phone's rounded corners or camera notch
 addEventListener('resize', fitMenuBar); setTimeout(fitMenuBar, 0); document.fonts && document.fonts.ready.then(fitMenuBar);
 // phones and tablets report the new size a moment after turning sideways, so resize again once rotation settles
-let lastW = 0, lastH = 0, rsT = 0; const sizeIfChanged = () => { if (innerWidth === lastW && innerHeight === lastH) return; lastW = innerWidth; lastH = innerHeight; onResize(); };
+let lastW = 0, lastH = 0, rsT = 0; const sizeIfChanged = () => { const w = VW(), h = VH(); if (w === lastW && h === lastH) return; lastW = w; lastH = h; onResize(); fitMenuBar(); };
 const settleResize = () => { clearTimeout(rsT); sizeIfChanged(); rsT = setTimeout(() => { sizeIfChanged(); setTimeout(sizeIfChanged, 450); }, 250); }; // only rebuild render targets when the size really changed
 addEventListener('orientationchange', settleResize);
 if (window.visualViewport) visualViewport.addEventListener('resize', settleResize);
@@ -1935,10 +1937,12 @@ function menuCam(dt) {
 
 /* ---------- main loop ---------- */
 let last = performance.now(), sphereT = 0, waveAcc = 0, tunK = 0;
+let sizeChk = 0;
 function loop(now) {
   if (MY_RUN !== KIT.run) return; // an old circuit's loop stops once the track is switched
   requestAnimationFrame(loop);
   animatePads(now / 1000); animateTurnSigns(now / 1000);
+  if ((sizeChk = (sizeChk + 1) % 30) === 0) sizeIfChanged(); // catch screen size changes that fire no resize event (iPhone toolbar showing/hiding)
   if (!$('flag').classList.contains('hidden')) drawFlag(now / 1000);
   const rawDt = (now - last) / 1000, dt = Math.min(.05, rawDt); last = now; perfWatch(rawDt);
   if (TUNNEL) { // daylight fades while the camera is inside the Monaco tunnel, so the lamps take over and the exit glows
