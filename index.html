@@ -1215,7 +1215,7 @@ function makeCar(color, name, opts = {}) {
     parts.carbon.push(rod([sx * .2, .44, 1.55], [sx * .78, .36, 1.75], .022), rod([sx * .2, .3, 1.95], [sx * .78, .32, 1.75], .022), rod([sx * .18, .28, 1.5], [sx * .78, .3, 1.72], .02));
     parts.carbon.push(rod([sx * .3, .5, -1.6], [sx * .76, .38, -1.55], .022), rod([sx * .3, .28, -1.3], [sx * .76, .32, -1.55], .022));
     parts.paint.push(place(G.airbox, sx * .52, .73, .74, 0, 0, 0, .065, .035, .05));
-    parts.carbon.push(rod([sx * .32, .62, .7], [sx * .46, .74, .72], .012));
+    parts.carbon.push(rod([sx * .15, .78, .62], [sx * .47, .74, .72], .014), place(G.airbox, sx * .15, .775, .62, 0, 0, 0, .035, .02, .035)); // stalk runs into the top of the chassis (with a small mount) so the mirror is visibly attached
   }
   for (const [k, list] of Object.entries(parts)) { const mesh = new THREE.Mesh(mergeGeometries(list), k === 'paint' ? paint : k === 'carbon' ? carbonM : blackM); car.add(mesh); }
   // helmet
