@@ -273,11 +273,11 @@ EventTarget.prototype.addEventListener = function (type, fn, opt) {
 window.setTimeout = (f, ms, ...a) => { const id = _st(f, ms, ...a); KIT.timers.add(id); return id; };
 window.setInterval = (f, ms, ...a) => { const id = _si(f, ms, ...a); KIT.timers.add(id); return id; };
 function bootGame(trackId, toMenuNow) { KIT.run++; KIT.ac = new AbortController(); KIT.teardown = runGame(trackId, toMenuNow); }
-function switchTrack(trackId) {
+function switchTrack(trackId, mode = 'menu') {
   _st(() => {
     KIT.ac.abort(); KIT.timers.forEach(id => { _ct(id); _ci(id); }); KIT.timers.clear();
     try { KIT.teardown && KIT.teardown(); } catch (e) { console.error(e); }
-    bootGame(trackId, true);
+    bootGame(trackId, mode);
   }, 30);
 }
 function runGame(TRACK_ARG, TO_MENU_ARG) {
@@ -1977,17 +1977,19 @@ $('laps').addEventListener('click', e => { const b = e.target.closest('button');
 $('diff').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.diff = b.dataset.v; saveSettings(); press($('diff'), 'v', settings.diff); });
 press($('track'), 'v', TRACK_ID); settings.track = TRACK_ID;
 $('track').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.track = b.dataset.v; saveSettings(); press($('track'), 'v', b.dataset.v); // picking a track only selects it; START RACE builds it
-  const d = b.dataset.v === 'monaco', mt = document.querySelector('.mtop h1'), mp = document.querySelector('.mtop p'); if (mt) mt.textContent = d ? 'MONACO GRAND PRIX' : 'VEGAS NIGHT GRAND PRIX'; if (mp) mp.textContent = d ? 'Ten cars. One harbor. Can you beat Tristan?' : 'Ten cars. One Strip. Can you beat Tristan?'; });
-function goRace() {
-  const want = settings.track === 'monaco' ? 'monaco' : 'vegas';
-  if (want === TRACK_ID) { startRace(); return; }
-  // different track chosen: freeze the current picture while the new circuit builds, then drop straight onto its starting grid
+  const d = b.dataset.v === 'monaco', mt = document.querySelector('.mtop h1'), mp = document.querySelector('.mtop p'); if (mt) mt.textContent = d ? 'MONACO GRAND PRIX' : 'VEGAS NIGHT GRAND PRIX'; if (mp) mp.textContent = d ? 'Ten cars. One harbor. Can you beat Tristan?' : 'Ten cars. One Strip. Can you beat Tristan?';
+  if (b.dataset.v !== TRACK_ID) swapTo(b.dataset.v, 'menu'); }); // the menu's 3D scene switches to the chosen track; the race still waits for START RACE
+function swapTo(id, mode) { // freeze the current picture (no loading screen, no text) while the other circuit builds in place
   let shot = ''; try { composer.render(); shot = renderer.domElement.toDataURL('image/jpeg', .85); } catch (e) {}
-  const ov = document.createElement('div'); ov.id = 'swapShot'; ov.style.cssText = 'position:fixed;inset:0;z-index:60;background:#05050c center/cover no-repeat;pointer-events:none';
+  const ov = document.createElement('div'); ov.id = 'swapShot'; ov.style.cssText = `position:fixed;inset:0;z-index:${mode === 'race' ? 60 : 5};background:#05050c center/cover no-repeat;pointer-events:none`;
   if (shot) ov.style.backgroundImage = `url(${shot})`;
   document.getElementById('swapShot')?.remove(); document.body.appendChild(ov);
-  $('menu').classList.add('hidden');
-  switchTrack(want);
+  if (mode === 'race') $('menu').classList.add('hidden'); else $('menu').style.pointerEvents = 'none'; // menu stays in view but can't be clicked mid-switch
+  switchTrack(id, mode);
+}
+function goRace() {
+  const want = settings.track === 'monaco' ? 'monaco' : 'vegas';
+  if (want === TRACK_ID) startRace(); else swapTo(want, 'race');
 }
 { // titles follow the chosen circuit
   document.title = DAY ? 'Monaco Grand Prix' : 'Vegas Night Grand Prix'; document.querySelectorAll('#boot h1, #introPh h1').forEach(h => { h.innerHTML = DAY ? 'Monaco<br>Grand Prix' : 'Vegas Night<br>Grand Prix'; });
@@ -2036,7 +2038,7 @@ function ready() {
   if (TO_MENU_ARG) { // just switched tracks: get the shaders ready behind the frozen picture, then go straight to the starting grid
     const unlock = () => { initAudio(); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); }; addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     menuCam(0); camera.updateMatrixWorld();
-    const show = () => { if (MY_RUN !== KIT.run) return; $('bootbtn').classList.remove('hidden'); $('bootbtn').disabled = false; $('boot').classList.add('hidden'); startRace(); last = performance.now(); requestAnimationFrame(loop); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('swapShot')?.remove())); }; // straight into the race on the new circuit
+    const show = () => { if (MY_RUN !== KIT.run) return; $('bootbtn').classList.remove('hidden'); $('bootbtn').disabled = false; $('boot').classList.add('hidden'); $('menu').style.pointerEvents = ''; if (TO_MENU_ARG === 'race') startRace(); else toMenu(); last = performance.now(); requestAnimationFrame(loop); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('swapShot')?.remove())); }; // straight into the race on the new circuit
     (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).catch(() => {}).then(show);
     return;
   }
