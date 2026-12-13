@@ -142,6 +142,7 @@ body.touch #map,body.touch #help{display:none}
 body.touch #pos{font-size:26px}
 body.touch #flag{top:84px;transform:translateX(-50%) scale(.85)}
 body.touch #board{transform:scale(.72);transform-origin:top left}
+body.touch #board{left:max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px))}body.touch #posbox{right:max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px))} /* phones: same inset on both sides so the notch and rounded corners don't clip them */
 @media(orientation:portrait){body.touch #rotate{display:flex;position:fixed;inset:0;z-index:40;background:#05050ccc;flex-direction:column;align-items:center;justify-content:center;font:800 18px Orbitron,sans-serif;color:#fff;text-align:center;gap:10px}body.touch #rotate div{font-size:54px;color:var(--neon)}}
 @media(max-height:500px){#menu{background:linear-gradient(180deg,rgba(3,3,8,.92) 0,rgba(3,3,8,.7) 60px,rgba(3,3,8,0) 120px)}#menu .mtop{padding:8px max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px))}#menu h1{font-size:18px}#menu .mtop p{display:none}.mrow{gap:8px 14px}.mbar{padding:8px max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px)) max(8px,env(safe-area-inset-bottom))}.grp h2{margin-bottom:4px}.keys{display:none}#menu{overflow:auto}.mcar{display:none}#go{min-height:44px;font-size:16px}}
 
@@ -1976,7 +1977,13 @@ $('laps').addEventListener('click', e => { const b = e.target.closest('button');
 $('diff').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.diff = b.dataset.v; saveSettings(); press($('diff'), 'v', settings.diff); });
 press($('track'), 'v', TRACK_ID);
 $('track').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === TRACK_ID) return; settings.track = b.dataset.v; saveSettings(); press($('track'), 'v', b.dataset.v);
-  $('menu').classList.add('hidden'); $('boot').classList.remove('hidden'); $('bootbtn').classList.add('hidden'); $('bootmsg').textContent = 'Loading ' + (b.dataset.v === 'monaco' ? 'Monaco' : 'Las Vegas') + '…';
+  // no loading screen: freeze the current picture on screen while the new circuit builds, then drop straight onto its starting grid
+  let shot = ''; try { composer.render(); shot = renderer.domElement.toDataURL('image/jpeg', .85); } catch (e) {}
+  const ov = document.createElement('div'); ov.id = 'swapShot'; ov.style.cssText = 'position:fixed;inset:0;z-index:60;background:#05050c center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;pointer-events:none';
+  if (shot) ov.style.backgroundImage = `url(${shot})`;
+  ov.innerHTML = `<span style="margin-bottom:max(18px,env(safe-area-inset-bottom));padding:6px 16px;border-radius:999px;background:rgba(5,5,12,.75);color:#fff;font:700 14px Orbitron,sans-serif;letter-spacing:.06em">${b.dataset.v === 'monaco' ? 'MONACO' : 'LAS VEGAS'} · TO THE GRID…</span>`;
+  document.getElementById('swapShot')?.remove(); document.body.appendChild(ov);
+  $('menu').classList.add('hidden');
   switchTrack(b.dataset.v); });
 { // titles follow the chosen circuit
   document.title = DAY ? 'Monaco Grand Prix' : 'Vegas Night Grand Prix'; document.querySelectorAll('#boot h1, #introPh h1').forEach(h => { h.innerHTML = DAY ? 'Monaco<br>Grand Prix' : 'Vegas Night<br>Grand Prix'; });
@@ -2022,10 +2029,10 @@ li.onerror = () => { if (MY_RUN !== KIT.run) return; buildSign(); ready(); };
 li.src = LOGO_SRC;
 function ready() {
   setupRace(); $('lights').classList.add('hidden'); showMenuDriver();
-  if (TO_MENU_ARG) { // just switched tracks: get the shaders ready while "Loading…" shows, then go straight back to the menu
+  if (TO_MENU_ARG) { // just switched tracks: get the shaders ready behind the frozen picture, then go straight to the starting grid
     const unlock = () => { initAudio(); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); }; addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     menuCam(0); camera.updateMatrixWorld();
-    const show = () => { if (MY_RUN !== KIT.run) return; $('bootbtn').classList.remove('hidden'); $('bootbtn').disabled = false; $('boot').classList.add('hidden'); toMenu(); requestAnimationFrame(loop); };
+    const show = () => { if (MY_RUN !== KIT.run) return; $('bootbtn').classList.remove('hidden'); $('bootbtn').disabled = false; $('boot').classList.add('hidden'); startRace(); last = performance.now(); requestAnimationFrame(loop); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('swapShot')?.remove())); }; // straight into the race on the new circuit
     (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()).catch(() => {}).then(show);
     return;
   }
