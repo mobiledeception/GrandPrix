@@ -54,8 +54,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mtag b i{font-style:normal;color:var(--green)}
 .stripe{height:4px;background:linear-gradient(90deg,var(--neon) 0 60%,#fff 60% 62%,var(--gold) 62%)}
 .mcar{align-self:center;text-align:center;margin-top:auto;margin-bottom:8px}
-.mbar>*{flex-shrink:0}.mbar h2{white-space:nowrap}.swatches button{flex-shrink:0}
-.mbar{display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:flex-end;gap:18px 24px;padding:16px max(3vw,18px,calc(env(safe-area-inset-right) + 14px)) 14px max(3vw,18px,calc(env(safe-area-inset-left) + 14px));background:repeating-linear-gradient(45deg,#0d0d12 0 6px,#111118 6px 12px);border-top:1px solid rgba(255,255,255,.1)}
+.mrow>*{flex-shrink:0}.mbar h2{white-space:nowrap}.swatches button{flex-shrink:0}
+.mrow{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:18px 24px;flex-shrink:0;transform-origin:50% 0}
+.mbar{display:flex;justify-content:center;padding:16px max(3vw,18px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px)) 14px;background:repeating-linear-gradient(45deg,#0d0d12 0 6px,#111118 6px 12px);border-top:1px solid rgba(255,255,255,.1)}
 .grp h2{margin:0 0 8px;font:800 11px Orbitron,sans-serif;letter-spacing:.12em;color:#8d899c}
 #pname{width:160px;height:40px;background:#06060a;border:1px solid rgba(255,255,255,.18);border-radius:6px;color:#fff;font:700 16px "Titillium Web",sans-serif;padding:0 12px;text-transform:uppercase;letter-spacing:.04em}
 #pname:focus{outline:2px solid var(--neon);border-color:transparent}
@@ -142,7 +143,7 @@ body.touch #pos{font-size:26px}
 body.touch #flag{top:84px;transform:translateX(-50%) scale(.85)}
 body.touch #board{transform:scale(.72);transform-origin:top left}
 @media(orientation:portrait){body.touch #rotate{display:flex;position:fixed;inset:0;z-index:40;background:#05050ccc;flex-direction:column;align-items:center;justify-content:center;font:800 18px Orbitron,sans-serif;color:#fff;text-align:center;gap:10px}body.touch #rotate div{font-size:54px;color:var(--neon)}}
-@media(max-height:500px){#menu{background:linear-gradient(180deg,rgba(3,3,8,.92) 0,rgba(3,3,8,.7) 60px,rgba(3,3,8,0) 120px)}#menu .mtop{padding:8px max(28px,calc(env(safe-area-inset-right) + 14px)) 8px max(28px,calc(env(safe-area-inset-left) + 14px))}#menu h1{font-size:18px}#menu .mtop p{display:none}.mbar{gap:8px 14px;padding:8px max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px)) max(8px,env(safe-area-inset-bottom)) max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px))}.grp h2{margin-bottom:4px}.keys{display:none}#menu{overflow:auto}.mcar{display:none}#go{min-height:44px;font-size:16px}}
+@media(max-height:500px){#menu{background:linear-gradient(180deg,rgba(3,3,8,.92) 0,rgba(3,3,8,.7) 60px,rgba(3,3,8,0) 120px)}#menu .mtop{padding:8px max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px))}#menu h1{font-size:18px}#menu .mtop p{display:none}.mrow{gap:8px 14px}.mbar{padding:8px max(28px,calc(env(safe-area-inset-left) + 14px),calc(env(safe-area-inset-right) + 14px)) max(8px,env(safe-area-inset-bottom))}.grp h2{margin-bottom:4px}.keys{display:none}#menu{overflow:auto}.mcar{display:none}#go{min-height:44px;font-size:16px}}
 
 /* short (sideways phone) screens: shrink the start and intro screens so every button stays on screen */
 @media(max-height:520px){#boot{padding:10px;justify-content:center}#boot img{width:auto;height:min(26vh,110px)}#boot h1{font-size:clamp(24px,8vh,40px);margin:6px 0 4px}#boot p{margin:0 0 10px;font-size:14px}.cta{padding:10px 28px;font-size:17px}#skip{right:14px;bottom:14px}#introPh h1{font-size:clamp(26px,10vh,52px)}}
@@ -192,12 +193,14 @@ body.touch.standalone .fsbtn,body.touch.isfull .fsbtn{display:none}
   <div class="mcar"></div>
   <div>
     <div class="mbar">
+     <div class="mrow">
       <div class="grp"><h2><label for="pname">DRIVER NAME</label></h2><input id="pname" type="text" maxlength="12" placeholder="Type your name" autocomplete="off" spellcheck="false"></div>
       <div class="grp"><h2>TRACK</h2><div class="seg" id="track"><button data-v="vegas">Las Vegas</button><button data-v="monaco">Monaco</button></div></div>
       <div class="grp"><h2>CAR COLOR</h2><div id="colors" class="swatches"></div></div>
       <div class="grp"><h2>LAPS</h2><div class="seg" id="laps"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
       <div class="grp"><h2>DIFFICULTY</h2><div class="seg" id="diff"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div></div>
       <button id="go">START RACE ▸</button>
+     </div>
     </div>
     <p class="keys"><span><kbd>↑</kbd> <kbd>W</kbd> throttle</span><span><kbd>↓</kbd> <kbd>S</kbd> brake</span><span><kbd>←</kbd> <kbd>→</kbd> <kbd>A</kbd> <kbd>D</kbd> steer</span><span><kbd>Space</kbd> <kbd>Esc</kbd> pause</span><span><kbd>R</kbd> reset</span><span><kbd>M</kbd> music</span></p>
   </div>
@@ -374,7 +377,7 @@ composer.addPass(new OutputPass());
 function onResize() { const w = VW(), h = VH(); renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', onResize);
 // keep the menu options on a single line at any window size by shrinking the whole bar to fit
-function fitMenuBar() { const b = document.querySelector('.mbar'); if (!b) return; b.style.zoom = 1; b.style.paddingLeft = b.style.paddingRight = ''; const cs = getComputedStyle(b), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, W = b.clientWidth, C = b.scrollWidth - pl - pr, z = Math.min(1, (W - pl - pr) / C); if (z < 1) { b.style.zoom = z.toFixed(3); b.style.paddingLeft = (pl / z) + 'px'; b.style.paddingRight = (pr / z) + 'px'; } } // the side padding stays its full size after shrinking, so nothing sits under the phone's rounded corners or camera notch
+function fitMenuBar() { const b = document.querySelector('.mbar'), r = b && b.querySelector('.mrow'); if (!r) return; r.style.transform = ''; r.style.marginBottom = ''; const cs = getComputedStyle(b), avail = b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), C = r.offsetWidth, sc = Math.min(1, avail / C); if (sc < 1) { r.style.transform = `scale(${sc})`; r.style.marginBottom = (-r.offsetHeight * (1 - sc)) + 'px'; } const bb = b.getBoundingClientRect(), k = [...r.children], L = Math.min(...k.map(e => e.getBoundingClientRect().left)), R = Math.max(...k.map(e => e.getBoundingClientRect().right)), dx = ((bb.right - R) - (L - bb.left)) / 2; if (Math.abs(dx) > .5) r.style.transform = `translateX(${dx.toFixed(1)}px) scale(${sc})`; } // shrink the option row to fit with equal gaps both sides (transform scales the same on every browser; CSS zoom measured differently on iPhone Safari and pushed the row off-centre)
 addEventListener('resize', fitMenuBar); setTimeout(fitMenuBar, 0); document.fonts && document.fonts.ready.then(fitMenuBar);
 // phones and tablets report the new size a moment after turning sideways, so resize again once rotation settles
 let lastW = 0, lastH = 0, rsT = 0; const sizeIfChanged = () => { const w = VW(), h = VH(); if (w === lastW && h === lastH) return; lastW = w; lastH = h; onResize(); fitMenuBar(); };
