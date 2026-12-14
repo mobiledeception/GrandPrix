@@ -1419,9 +1419,9 @@ const wheelRig = new THREE.Group();
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(.1, .075), new THREE.MeshBasicMaterial({map: dash.tex, toneMapped: false, color: new THREE.Color(.74, .74, .74)})); scr.position.set(0, .012, .0225); wheelRig.add(scr);
   const leds = new THREE.Mesh(new THREE.PlaneGeometry(.1, .008), new THREE.MeshBasicMaterial({map: dash.ltex, toneMapped: false, transparent: true})); leds.position.set(0, .061, .0225); wheelRig.add(leds);
   wheelRig.rotation.y = Math.PI; // face the driver
-  const holder = new THREE.Group(); holder.position.set(0, .855, .42); holder.rotation.x = .26; holder.scale.setScalar(1.55); holder.add(wheelRig); player.mesh.add(holder);
+  const holder = new THREE.Group(); holder.position.set(0, .855, .42); holder.rotation.x = .26; holder.scale.setScalar(1.55); holder.add(wheelRig); player.mesh.add(holder); player.mesh.userData.wheelHolder = holder;
   // cockpit side padding + mirrors read from the inside
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(.06, .1, .7), carbonM); pad.position.set(.32, .72, .1); player.mesh.add(pad); const pad2 = pad.clone(); pad2.position.x = -.32; player.mesh.add(pad2);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(.06, .1, .7), carbonM); pad.position.set(.32, .72, .1); player.mesh.add(pad); const pad2 = pad.clone(); pad2.position.x = -.32; player.mesh.add(pad2); player.mesh.userData.pads = [pad, pad2];
 }
 player.mesh.userData.helmet.visible = false; player.mesh.userData.visor.visible = false;
 function drawDash(c, rpmF, gear) { // simple race screen: big speed on top, place and lap underneath
@@ -2071,6 +2071,7 @@ function loop(now) {
   } else if (state === 'race' || state === 'grid') { cockpitCam(player, 0); }
   if (state === 'podium') podiumCam(dt);
   if (state === 'replay') replayStep(dt);
+  { const ud = player.mesh.userData, ck = state === 'race' || state === 'grid'; ud.wheelHolder.visible = ud.pads[0].visible = ud.pads[1].visible = ck; if (state === 'menu') ud.helmet.visible = ud.visor.visible = true; } // big cockpit wheel only while racing; in menu shots the player's driver wears a helmet like everyone else
   if (state === 'menu' || state === 'boot' || state === 'intro') { cars.forEach(c => poseCar(c, 0)); menuCam(dt); }
   updateAudio(dt);
   composer.render();
