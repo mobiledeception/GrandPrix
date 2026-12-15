@@ -1805,7 +1805,7 @@ function updateHUD(dt) {
   const spd = Math.min(275, Math.round(Math.min(Math.abs(player.v), VABS) * 2.237)); $('spd').textContent = spd; // always MPH, never above 275
   const gr = gearOf(Math.abs(player.v)); $('gear').textContent = state === 'grid' ? 'N' : player.v < -.5 ? 'R' : gr.g;
   $('boostbar').firstChild.style.width = (Math.max(0, player.boostT) / 5 * 100) + '%';
-  if (msgT > 0) { msgT -= dt; if (msgT <= 0) { $('msg').style.opacity = 0; $('sub').style.opacity = 0; } }
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) { $('msg').style.opacity = 0; $('sub').style.opacity = 0; $('flag').classList.add('hidden'); } } // the FINAL LAP flag box leaves together with the banner
   const rel = wrapA(player.h - HT[player.i]);
   if (state === 'race' && !player.auto && Math.cos(rel) < -.3 && player.v > 4 && msgT <= 0) showMsg('WRONG WAY', 'Turn around', .5);
   dashAcc += dt; if (dashAcc > .08) { dashAcc = 0; const rpm = state === 'grid' ? .2 + .7 * (player.rev || 0) : gr.f; drawDash(player, rpm, state === 'grid' ? 'N' : player.v < -.5 ? 'R' : String(gr.g)); }
