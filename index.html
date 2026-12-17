@@ -5097,14 +5097,14 @@ let flagMesh, flagGeo, flagBase;
 {
   const i = STARTI;
   const [cc, cg] = cv(256, 32); for (let x = 0; x < 32; x++) for (let y = 0; y < 4; y++) { cg.fillStyle = (x + y) % 2 ? '#111' : '#f4f4f4'; cg.fillRect(x * 8, y * 8, 8, 8); }
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), new THREE.MeshStandardMaterial({map: ctex(cc), roughness: .6}));
-  line.rotation.order = 'YXZ'; line.rotation.set(-Math.PI / 2, HT[i], 0); line.position.set(PX[i], .13, PZ[i]); track.add(line); // checkered strip runs across the track
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(W, 1.6), new THREE.MeshStandardMaterial({map: ctex(cc), roughness: .6, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1}));
+  line.rotation.order = 'YXZ'; line.rotation.set(-Math.PI / 2, HT[i], 0); line.position.set(PX[i], .052, PZ[i]); track.add(line); // checkered strip runs across the track
   // grid slots
-  const slotM = new THREE.MeshBasicMaterial({color: 0xdddddd});
+  const slotM = new THREE.MeshBasicMaterial({color: 0xdddddd, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1});
   for (let k = 0; k < 10; k++) {
     const s = -12 - k * 8, lat = k % 2 ? -2.8 : 2.8, f = frame(s + 2.2, lat, {});
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .25), slotM); b.rotation.set(-Math.PI / 2, 0, 0); b.rotation.order = 'YXZ'; b.rotation.y = f.h; b.position.set(f.x, .13, f.z); track.add(b);  }
-  { const f = frame(-20 + 2.2, 2.8, {}); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .25), slotM); b.rotation.order = 'YXZ'; b.rotation.set(-Math.PI / 2, f.h, 0); b.position.set(f.x, .13, f.z); track.add(b); } // player's box directly behind pole
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .25), slotM); b.rotation.set(-Math.PI / 2, 0, 0); b.rotation.order = 'YXZ'; b.rotation.y = f.h; b.position.set(f.x, .052, f.z); track.add(b);  }
+  { const f = frame(-20 + 2.2, 2.8, {}); const b = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .25), slotM); b.rotation.order = 'YXZ'; b.rotation.set(-Math.PI / 2, f.h, 0); b.position.set(f.x, .052, f.z); track.add(b); } // player's box directly behind pole
 
   // gantry
   const gm = new THREE.MeshStandardMaterial({color: 0x24242c, metalness: .7, roughness: .35});
@@ -5355,10 +5355,10 @@ function airfoil(chord, thick, span) {
   const g = new THREE.ExtrudeGeometry(s, {depth: span, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 1, curveSegments: 10}); g.translate(-chord / 2, 0, -span / 2); g.rotateY(Math.PI / 2); return g;
 }
 function place(g, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)); return g.clone().applyMatrix4(m); }
-function rbox(w, h, d, r, seg = 3) { // box with rounded edges and corners (no sharp creases)
-  r = Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4); const x = w / 2 - r, y = h / 2 - r, sh = new THREE.Shape();
+function rbox(w, h, d, r, seg = 3, planar = false) { // box with rounded edges and corners (no sharp creases)
+  r = Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, planar ? Infinity : d / 2 - 1e-4); const x = w / 2 - r, y = h / 2 - r, sh = new THREE.Shape();
   sh.moveTo(-x, -h / 2); sh.lineTo(x, -h / 2); sh.quadraticCurveTo(w / 2, -h / 2, w / 2, -y); sh.lineTo(w / 2, y); sh.quadraticCurveTo(w / 2, h / 2, x, h / 2); sh.lineTo(-x, h / 2); sh.quadraticCurveTo(-w / 2, h / 2, -w / 2, y); sh.lineTo(-w / 2, -y); sh.quadraticCurveTo(-w / 2, -h / 2, -x, -h / 2);
-  const g = new THREE.ExtrudeGeometry(sh, {depth: Math.max(1e-4, d - 2 * r), bevelEnabled: true, bevelThickness: r, bevelSize: 0, bevelOffset: 0, bevelSegments: seg, curveSegments: seg}); g.translate(0, 0, -(d - 2 * r) / 2); return g;
+  if(planar) return new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:seg}).translate(0,0,-d/2); const g = new THREE.ExtrudeGeometry(sh, {depth: Math.max(1e-4, d - 2 * r), bevelEnabled: true, bevelThickness: r, bevelSize: 0, bevelOffset: 0, bevelSegments: seg, curveSegments: seg}); g.translate(0, 0, -(d - 2 * r) / 2); return g;
 }
 const vcol = (g, hex) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 function wheelGeo(R, W) { // realistic F1 wheel, built facing +x (outer face); left-side wheels are mirrored
@@ -5531,8 +5531,8 @@ function makeCar(color, name, opts = {}) {
        rod([side*.16,.56,-1.31],[side*.68,.32,-1.55],.018));
 
   }
-  for(let j=-3;j<=3;j++)parts.floor.push(new THREE.BoxGeometry(.013,.139,.59).rotateX(.155).translate(j*.165,.164,-2.21));
-  parts.floor.push(new THREE.BoxGeometry(1.03,.022,.62).rotateX(.155).translate(0,.229,-2.207));
+  for(let j=-3;j<=3;j++)parts.floor.push(rbox(.56,.139,.013,.062,5,true).rotateY(Math.PI/2).rotateX(.155).translate(j*.165,.164,-2.21));
+  parts.floor.push(rbox(1.03,.62,.022,.085,6,true).rotateX(-Math.PI/2).rotateX(.155).translate(0,.229,-2.207));
   machined.push(new THREE.TorusGeometry(.065,.008,8,32).translate(0,.605,-2.315));
   parts.black.push(new THREE.CylinderGeometry(.065,.065,.25,28).rotateX(Math.PI/2).translate(0,.605,-2.19));
 
