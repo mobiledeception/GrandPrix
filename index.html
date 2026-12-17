@@ -4275,7 +4275,10 @@ if(trail>.001){
 }
 gl_FragColor.rgb*=1.-.21*edgeWeight;`);
 composer.addPass(finishPass);
-function onResize() { const w = VW(), h = VH(); renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function onResize() { const w = VW(), h = VH();
+ if(phoneDisplay && renderer.getPixelRatio()!==phoneRatio()){
+   const ratio=phoneRatio();renderer.setPixelRatio(ratio);composer.setPixelRatio(ratio);
+ } renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', onResize);
 // keep the menu options on a single line at any window size by shrinking the whole bar to fit
 function fitMenuBar() { const b = document.querySelector('.mbar'), r = b && b.querySelector('.mrow'); if (!r) return; r.style.transform = ''; r.style.marginBottom = ''; const cs = getComputedStyle(b), avail = b.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), C = r.offsetWidth, sc = Math.min(1, avail / C); if (sc < 1) { r.style.transform = `scale(${sc})`; r.style.marginBottom = (-r.offsetHeight * (1 - sc)) + 'px'; } const bb = b.getBoundingClientRect(), k = [...r.children], L = Math.min(...k.map(e => e.getBoundingClientRect().left)), R = Math.max(...k.map(e => e.getBoundingClientRect().right)), dx = ((bb.right - R) - (L - bb.left)) / 2; if (Math.abs(dx) > .5) r.style.transform = `translateX(${dx.toFixed(1)}px) scale(${sc})`; } // shrink the option row to fit with equal gaps both sides (transform scales the same on every browser; CSS zoom measured differently on iPhone Safari and pushed the row off-centre)
@@ -5504,6 +5507,16 @@ if (![1, 3, 5].includes(+settings.laps)) settings.laps = 1; if (!CONFIG.playerCo
 settings.track = TRACK_ID;
 const saveSettings = () => { try { localStorage.setItem('vngp2', JSON.stringify(settings)); } catch (e) {} };
 
+const phoneDisplay = (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) && Math.min(screen.width,screen.height,innerWidth,innerHeight)<=600;
+const mobileQuality={
+ performance:{peak:1.25,floor:1,pixels:820000},
+ balanced:{peak:2,floor:1.5,pixels:1550000},
+ ultra:{peak:2.5,floor:1.85,pixels:2400000}
+};
+function phoneRatio(){
+ const q=mobileQuality[settings.graphics];
+ return Math.min(devicePixelRatio||1,Math.sqrt(q.pixels/Math.max(1,VW()*VH())),Math.max(q.floor,q.peak*PERF.scale));
+}
 const profiles={
  performance:{ratio:.8,samples:0,shadow:0,lamps:0},
  balanced:{ratio:1,samples:0,shadow:1024,lamps:2},
@@ -5519,6 +5532,27 @@ function perfWatch(rawDt) {
   PERF.acc += rawDt; PERF.frames++;
   if (PERF.acc < 2) return;
   const fps = PERF.frames / PERF.acc; PERF.acc = PERF.frames = 0;
+  if(phoneDisplay){
+    const q=mobileQuality[settings.graphics];
+    if(fps<38){
+      PERF.fast=0;
+      if(++PERF.slow<2)return;
+      PERF.slow=0;
+      if(!skipGlow && settings.graphics!=='performance')skipGlow=true;
+      else if(PERF.scale>q.floor/q.peak)PERF.scale=Math.max(q.floor/q.peak,PERF.scale-.1);
+      else return;
+      applyQuality();
+    }else if(fps>54){
+      PERF.slow=0;
+      if(++PERF.fast<4)return;
+      PERF.fast=0;
+      if(PERF.scale<1)PERF.scale=Math.min(1,PERF.scale+.1);
+      else if(skipGlow)skipGlow=false;
+      else return;
+      applyQuality();
+    }else PERF.slow=PERF.fast=0;
+    return;
+  }
   if (fps < 45 && PERF.scale > .55) { if (++PERF.slow >= 1) { PERF.scale = Math.max(.55, PERF.scale - .15); PERF.slow = 0; applyQuality(); } }
   else if (fps > 58 && PERF.scale < 1) { if (++PERF.fast >= 3) { PERF.scale = Math.min(1, PERF.scale + .1); PERF.fast = 0; applyQuality(); } }
   else PERF.slow = PERF.fast = 0;
@@ -5527,15 +5561,16 @@ function perfWatch(rawDt) {
 
 function applyQuality(){
  const mode=settings.graphics,p=profiles[mode],ultra=mode==='ultra';
- const ratio=Math.min(devicePixelRatio||1,p.ratio)*PERF.scale;
- renderer.shadowMap.enabled=moon.castShadow=p.shadow>0;
- if(moon.shadow.map && moon.shadow.map.width!==p.shadow){
+ const ratio=phoneDisplay?phoneRatio():Math.min(devicePixelRatio||1,p.ratio)*PERF.scale;
+ const shadowSize=phoneDisplay?(skipGlow?0:Math.min(1024,p.shadow)):p.shadow;
+ renderer.shadowMap.enabled=moon.castShadow=shadowSize>0;
+ if(moon.shadow.map && moon.shadow.map.width!==shadowSize){
    moon.shadow.map.dispose();moon.shadow.map=null;
  }
- if(p.shadow)moon.shadow.mapSize.setScalar(p.shadow);
- lights3D.forEach((lamp,i)=>lamp.visible=i<p.lamps);
+ if(shadowSize)moon.shadow.mapSize.setScalar(shadowSize);
+ lights3D.forEach((lamp,i)=>lamp.visible=i<(phoneDisplay&&skipGlow?1:p.lamps));
  for(const target of [composer.renderTarget1,composer.renderTarget2]){
-   const samples=renderer.capabilities.isWebGL2?p.samples:0;
+   const samples=!phoneDisplay&&renderer.capabilities.isWebGL2?p.samples:0;
    if(target.samples!==samples){target.dispose();target.samples=samples;}
  }
  renderer.setPixelRatio(ratio);composer.setPixelRatio(ratio);onResize();
@@ -5544,7 +5579,7 @@ function applyQuality(){
  QUALITY_HOOKS.forEach(f=>f(ultra));
 }
 function drawFrame(){
- if(settings.graphics==='performance')renderer.render(scene,camera);
+ if(settings.graphics==='performance'||(phoneDisplay&&skipGlow))renderer.render(scene,camera);
  else composer.render();
 }
 $('graphics').value=settings.graphics;
@@ -5803,6 +5838,7 @@ let mapT = () => [0, 0];
 function playerName() { return (settings.name || '').trim().toUpperCase() || 'YOU'; }
 const esc = t => String(t).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
 function startRace() {
+  if(phoneDisplay){PERF.acc=PERF.frames=PERF.slow=PERF.fast=0;}
   initAudio();
   setupRace();
   if (document.activeElement) document.activeElement.blur(); state = 'grid'; paused = false; cars.forEach(c => c.mesh.scale.setScalar(1)); // undo podium scale
@@ -6495,7 +6531,7 @@ function loop(now) {
   if (state === 'menu' || state === 'boot' || state === 'intro') { cars.forEach(c => poseCar(c, 0)); menuCam(dt); }
   for(const c of cars)c.mesh.userData.seated.visible=c.mesh.userData.helmet.visible;
   updateAudio(dt);
-  shutter.value=state==="race"&&!paused?clamp((player.v-32)/65,0,1):0;  photograph(); drawFrame();
+  shutter.value=!phoneDisplay&&state==="race"&&!paused?clamp((player.v-32)/65,0,1):0;  photograph(); drawFrame();
 }
 
 /* ---------- UI wiring ---------- */
