@@ -6092,7 +6092,7 @@ function gearOf(v) { const G = [0, 21, 32, 43, 54, 65, 76, 88, 999]; let g = 1; 
 const keys = {};
 const KEYMAP = {ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right'};
 addEventListener('keydown', e => {
-  if(state==='studio'){if(e.code==='Escape')leaveStudio(false);return}
+  if(state==='studio'){studioShortcut(e);return}
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter') { e.target.blur(); } return; }
   const k = KEYMAP[e.code]; if (k) { keys[k] = true; if (state === 'race' || state === 'grid') e.preventDefault(); }
   if (e.code === 'Space' && (state === 'race' || state === 'grid')) { e.preventDefault(); if (!e.repeat) togglePause(); return; } // Space pauses and unpauses
@@ -6958,7 +6958,15 @@ function leaveStudio(save){
 }
 $('applyLook').onclick=()=>leaveStudio(true);$('undoLook').onclick=()=>leaveStudio(false);
 $('spinLook').onclick=()=>{turning=!turning;refreshDriver()};
-$('studio').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')leaveStudio(false)};
+function studioShortcut(e){
+ if(state!=='studio'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ const key=e.key.toLowerCase();
+ const save=key==='a'&&!viewingRival;
+ if(key!=='b'&&key!=='escape'&&!save)return;
+ e.preventDefault();
+ if(!e.repeat)leaveStudio(save);
+}
+$('studio').onkeydown=e=>{e.stopPropagation();studioShortcut(e)};
 $('turnView').onpointerdown=e=>{dragX=e.clientX;e.target.setPointerCapture(e.pointerId);turning=false;refreshDriver()};
 $('turnView').onpointermove=e=>{if(dragX!==null){angle+=(e.clientX-dragX)*.014;dragX=e.clientX}};
 $('turnView').onlostpointercapture=()=>dragX=null;
